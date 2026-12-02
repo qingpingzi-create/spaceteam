@@ -1,0 +1,13 @@
+{
+  "name": "空间站：最后八分钟",
+  "version": "1.0.0",
+  "hosting": "GitHub Pages",
+  "entry": "index.html",
+  "files": {
+    "index.html": "c35d18d256b0d960a90f990bb560c31cfd75d82d3f4dd1db4e15ff4231f8a3fe",
+    "style.css": "0d991cb908da8ce69ced4bc3845e9485972da9ca817bec315b951694f35dedac",
+    "core.js": "07723425a82fa1b78c549f465b4043ccc65e1fd3bbcaeeb5051be9c0a984ba52",
+    "app.js": "a7e483b60f481bcf6bebc30e45f086ca2c958d1f599e96e7f7db42e801c72ff4",
+    "icon.svg": "f9794540bc15e03fb5956f7f32fc98d95f95210da625d18a2e93494375655e4d"
+  }
+}
