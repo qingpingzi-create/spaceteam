@@ -4,10 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a1420">
-  <meta name="description" content="一场约5—10分钟的空间站推理冒险。拼合星图、移动货箱、破解信号、启动飞船，获得四项能力评分。">
+  <meta name="description" content="推理挑战：一场约5—10分钟的空间站冒险。四个小游戏、能力评分和自动保存成绩。">
   <title>空间站：最后八分钟 · ORBIT 08</title>
   <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2.1.0">
+  <link rel="stylesheet" href="collection.css?v=2.1.0"><link rel="stylesheet" href="local.css?v=2.1.0">
 </head>
 <body>
   <div class="starfield" aria-hidden="true"></div>
@@ -19,7 +20,8 @@
   <main id="app"></main>
   <div id="toast" role="status" aria-live="polite"></div>
   <dialog id="confirm-dialog"><h2>离开当前舱室？</h2><p>将按当前进展计分，进入下一关后不能返回。</p><div class="button-row"><button class="button secondary" id="cancel-skip">继续挑战</button><button class="button" id="confirm-skip">结束本关</button></div></dialog>
-  <script src="core.js"></script>
-  <script src="app.js"></script>
+  <script src="core.js?v=2.1.0"></script>
+  <script src="scores.js?v=2.1.0"></script>
+  <script src="app.js?v=2.1.0"></script>
 </body>
 </html>

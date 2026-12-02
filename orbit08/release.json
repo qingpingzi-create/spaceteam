@@ -1,13 +1,20 @@
 {
-  "name": "空间站：最后八分钟",
-  "version": "1.0.0",
-  "hosting": "GitHub Pages",
+  "name": "空间站：最后八分钟 · 推理挑战",
+  "version": "2.1.0",
+  "hosting": "GitHub Pages / pure static",
+  "storage": "browser-local with JSON import/export",
   "entry": "index.html",
+  "teacher": "teacher.html",
   "files": {
-    "index.html": "c35d18d256b0d960a90f990bb560c31cfd75d82d3f4dd1db4e15ff4231f8a3fe",
+    "index.html": "6fdc90fc9dd7a247c17c4458a8c8994feb26a624f9caa1a213e71374bcd79c4d",
     "style.css": "0d991cb908da8ce69ced4bc3845e9485972da9ca817bec315b951694f35dedac",
+    "collection.css": "183d82ecfe730197687dea2c709298dc8eb92aee82cf4e5e497ce8e1522a07d7",
+    "local.css": "8926934bc1d92eeb2e4e5079223d4087fa98ff048230e23a901c236146b0a362",
     "core.js": "07723425a82fa1b78c549f465b4043ccc65e1fd3bbcaeeb5051be9c0a984ba52",
-    "app.js": "a7e483b60f481bcf6bebc30e45f086ca2c958d1f599e96e7f7db42e801c72ff4",
+    "app.js": "2f0993e269883bc4c954747a5a8613c224948d61dcc6052c5d93e04a5491a068",
+    "scores.js": "9ed382a7061d8ef90f138a7c7a7e992ce4daa7581bd49b62cd7ad39036ca3988",
+    "teacher.html": "8d1c1d92ca9f46c255a0005934b1e780e61111e67dda5616eb764eeccde16ffb",
+    "teacher.js": "974768d4e11e8150d96be5276bb08c240d04dc94ee735f6a5b806c4b271f32a9",
     "icon.svg": "f9794540bc15e03fb5956f7f32fc98d95f95210da625d18a2e93494375655e4d"
   }
 }
