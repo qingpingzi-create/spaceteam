@@ -1,20 +1,28 @@
 {
-  "name": "空间站：最后八分钟 · 推理挑战",
-  "version": "2.1.0",
+  "name": "推理挑战 · 南科大校园篇",
+  "version": "3.0.0",
   "hosting": "GitHub Pages / pure static",
   "storage": "browser-local with JSON import/export",
   "entry": "index.html",
   "teacher": "teacher.html",
   "files": {
-    "index.html": "6fdc90fc9dd7a247c17c4458a8c8994feb26a624f9caa1a213e71374bcd79c4d",
+    "index.html": "29e5f87257d4f5c5e4bce1b1f1bd3b5934f0d78dc057156b230cfe0ad8f735bb",
     "style.css": "0d991cb908da8ce69ced4bc3845e9485972da9ca817bec315b951694f35dedac",
     "collection.css": "183d82ecfe730197687dea2c709298dc8eb92aee82cf4e5e497ce8e1522a07d7",
     "local.css": "8926934bc1d92eeb2e4e5079223d4087fa98ff048230e23a901c236146b0a362",
-    "core.js": "07723425a82fa1b78c549f465b4043ccc65e1fd3bbcaeeb5051be9c0a984ba52",
-    "app.js": "2f0993e269883bc4c954747a5a8613c224948d61dcc6052c5d93e04a5491a068",
-    "scores.js": "9ed382a7061d8ef90f138a7c7a7e992ce4daa7581bd49b62cd7ad39036ca3988",
-    "teacher.html": "8d1c1d92ca9f46c255a0005934b1e780e61111e67dda5616eb764eeccde16ffb",
+    "core.js": "897950221b9445b5fe609245d133867e29e7930c4ac0f63abe116d22e12bd896",
+    "app.js": "cd916f14bd2d491cfa0ffc64496710bf3e7ea618da2e54e4d461bb60acfcfbe3",
+    "scores.js": "10949107519191b5a15e99488a44b0b765d17b56719cb9d95d53e2571705e8f0",
+    "teacher.html": "1fb2fe7efeb68254a07a6c9ce2b61e1606659433f3c0688add2052da5ae83841",
     "teacher.js": "974768d4e11e8150d96be5276bb08c240d04dc94ee735f6a5b806c4b271f32a9",
-    "icon.svg": "f9794540bc15e03fb5956f7f32fc98d95f95210da625d18a2e93494375655e4d"
+    "icon.svg": "f9794540bc15e03fb5956f7f32fc98d95f95210da625d18a2e93494375655e4d",
+    "campus.js": "57e163258464743eae97ce66fb6deb7c4d068dcf4ed3707bc5e6242ad6f8537b",
+    "campus.css": "2a4ac1fd4579b69485365f4a3b7056f5d50bd8ac367463c6369394fc9a82c8d0",
+    "sources.html": "7278119066f96e514101f53990c982ced4cdac4cc255a8c7a83d948d60966ed2",
+    "assets/sustech-sign.webp": "936447cff4e2f9f00937c4482955a47faae079cfc4fce1b529a8c021674ce985",
+    "assets/orange-building.webp": "e975c247c6960179fdb5b02eb62179d4b6b2be69225ddd3ff9479e2580e0fe0f",
+    "assets/motto-stone.webp": "d78d01c737942f15c0071e099efaa82fdb738756947a0506340295674f227000",
+    "assets/banyan-plaza.webp": "c87b749dc6c1c315532aca7a30d6267ccb3d244cddb53ae979fd43c680368891",
+    "assets/sources.json": "685da4feb7bbb36bfc67ce95b95c911709bd02caf4cfe9eddeb46eb42a4ab740"
   }
 }

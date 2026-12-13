@@ -4,24 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a1420">
-  <meta name="description" content="推理挑战：一场约5—10分钟的空间站冒险。四个小游戏、能力评分和自动保存成绩。">
-  <title>空间站：最后八分钟 · ORBIT 08</title>
+  <meta name="description" content="推理挑战：一场约5—10分钟的南科大校园冒险。四个小游戏、能力评分和自动保存成绩。">
+  <title>推理挑战 · 南科大校园篇</title>
   <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <link rel="stylesheet" href="style.css?v=2.1.0">
-  <link rel="stylesheet" href="collection.css?v=2.1.0"><link rel="stylesheet" href="local.css?v=2.1.0">
+  <link rel="stylesheet" href="style.css?v=3.0.0">
+  <link rel="stylesheet" href="collection.css?v=3.0.0"><link rel="stylesheet" href="local.css?v=3.0.0">
+  <link rel="stylesheet" href="campus.css?v=3.0.0">
 </head>
 <body>
   <div class="starfield" aria-hidden="true"></div>
   <header class="topbar">
-    <a class="brand" href="./" aria-label="ORBIT 08 首页"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="16" cy="16" rx="15" ry="6" transform="rotate(-35 16 16)" fill="none" stroke="currentColor"/><circle cx="26" cy="8" r="3" fill="currentColor"/></svg><span>ORBIT <b>08</b><small>空间站推理任务</small></span></a>
-    <div id="header-state" class="header-state"><span class="live-dot"></span>模拟任务 · 等待接入</div>
+    <a class="brand" href="./" aria-label="校园推理挑战首页"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="16" cy="16" rx="15" ry="6" transform="rotate(-35 16 16)" fill="none" stroke="currentColor"/><circle cx="26" cy="8" r="3" fill="currentColor"/></svg><span>CAMPUS <b>08</b><small>南科大校园推理任务</small></span></a>
+    <div id="header-state" class="header-state"><span class="live-dot"></span>校园任务 · 等待开始</div>
     <button id="sound" class="icon-button" aria-label="开启音效" title="开启音效">音效 关</button>
   </header>
   <main id="app"></main>
   <div id="toast" role="status" aria-live="polite"></div>
   <dialog id="confirm-dialog"><h2>离开当前舱室？</h2><p>将按当前进展计分，进入下一关后不能返回。</p><div class="button-row"><button class="button secondary" id="cancel-skip">继续挑战</button><button class="button" id="confirm-skip">结束本关</button></div></dialog>
-  <script src="core.js?v=2.1.0"></script>
-  <script src="scores.js?v=2.1.0"></script>
-  <script src="app.js?v=2.1.0"></script>
+  <script src="core.js?v=3.0.0"></script>
+  <script src="scores.js?v=3.0.0"></script>
+  <script src="campus.js?v=3.0.0"></script>
+  <script src="app.js?v=3.0.0"></script>
 </body>
 </html>

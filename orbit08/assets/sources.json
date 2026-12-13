@@ -1,0 +1,41 @@
+{
+  "photos": [
+    {
+      "id": "sustech-sign",
+      "title": "SUSTech校园标识",
+      "file": "assets/sustech-sign.webp",
+      "source": "https://www.sustech.edu.cn/zh/gallery/discover-sustech--golden-autumn-at-sustech-enjoy-the-campus-scenery-with-us.html",
+      "original": "https://www.sustech.edu.cn/uploads/images/2026/10/26144854_87032.jpg",
+      "credit": "南方科技大学官网 · 南科视界",
+      "note": "保留实景，仅为网页加载缩小尺寸及压缩；题目中的参观条件为游戏设定。"
+    },
+    {
+      "id": "orange-building",
+      "title": "校园橙色楼宇",
+      "file": "assets/orange-building.webp",
+      "source": "https://www.sustech.edu.cn/zh/gallery/discover-sustech--golden-autumn-at-sustech-enjoy-the-campus-scenery-with-us.html",
+      "original": "https://www.sustech.edu.cn/uploads/images/2026/10/26144841_41913.jpg",
+      "credit": "南方科技大学官网 · 南科视界",
+      "note": "保留实景，仅为网页加载缩小尺寸及压缩；题目中的参观条件为游戏设定。"
+    },
+    {
+      "id": "motto-stone",
+      "title": "校训石",
+      "file": "assets/motto-stone.webp",
+      "source": "https://www.sustech.edu.cn/zh/gallery/discover-sustech--golden-autumn-at-sustech-enjoy-the-campus-scenery-with-us.html",
+      "original": "https://www.sustech.edu.cn/uploads/images/2026/10/26144904_96164.jpg",
+      "credit": "南方科技大学官网 · 南科视界",
+      "note": "保留实景，仅为网页加载缩小尺寸及压缩；题目中的参观条件为游戏设定。"
+    },
+    {
+      "id": "banyan-plaza",
+      "title": "榕树广场",
+      "file": "assets/banyan-plaza.webp",
+      "source": "https://www.sustech.edu.cn/zh/gallery/discover-sustech--golden-autumn-at-sustech-enjoy-the-campus-scenery-with-us.html",
+      "original": "https://www.sustech.edu.cn/uploads/images/2026/10/26144831_98255.jpg",
+      "credit": "南方科技大学官网 · 南科视界",
+      "note": "保留实景，仅为网页加载缩小尺寸及压缩；题目中的参观条件为游戏设定。"
+    }
+  ],
+  "notice": "图片版权归原权利人所有。本项目为教学互动设计，非校方官方测评。"
+}

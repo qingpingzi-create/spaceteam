@@ -13,12 +13,13 @@ const config=[];
 for(let mask=0;mask<8;mask++){const v=[0,1,2].map(i=>!!(mask&(1<<i)));if(C.logicChecks(v).every(Boolean))config.push(v);}
 assert.deepEqual(config,[[true,false,true]],'System configuration must be unique');
 const perms=a=>a.length?a.flatMap((x,i)=>perms(a.filter((_,j)=>j!==i)).map(p=>[x,...p])):[[]];
-const orderSolutions=perms(['自检','充能','点火','对接']).filter(p=>C.orderChecks(p).every(Boolean));
-assert.deepEqual(orderSolutions,[['自检','充能','点火','对接']],'Launch order must be unique');
-const correct=['◆ ▲ ■','● ○ ●','↑  11'];
+const orderSolutions=perms(['榕树广场','SUSTech标识','橙色楼宇','校训石']).filter(p=>C.orderChecks(p).every(Boolean));
+assert.deepEqual(orderSolutions,[['榕树广场','SUSTech标识','橙色楼宇','校训石']],'Campus itinerary must have one solution');
+const correct=['校训 标识 橙楼','● ○ ●','↑  11'];
 C.signals.forEach((q,i)=>{assert.equal(q.options[q.answer],correct[i]);assert.equal(new Set(q.options).size,4);});
 assert.equal(C.tileProgress(Array.from({length:9},(_,id)=>({id,rot:0}))),1);
-assert.equal(C.tileOptimal(C.initialTiles),13);
+assert.equal(C.tileOptimal(C.initialTiles),12);
+assert(C.initialTiles.every(t=>t.rot===0||t.rot===2),'Rectangular photo pieces use only 180-degree rotation');
 assert(C.tileProgress(C.initialTiles)<.25);
 assert.equal(C.scoreStage({progress:1,engaged:true,actions:8,optimal:8}).total,25);
 assert.equal(C.scoreStage({progress:1,engaged:true,actions:8,optimal:8,hints:2}).total,23);

@@ -1,9 +1,9 @@
-# 空间站：最后八分钟 · 推理挑战
+# 推理挑战 · 南科大校园篇
 
 游戏：https://qingpingzi-create.github.io/spaceteam/orbit08/
 教师成绩汇总：https://qingpingzi-create.github.io/spaceteam/orbit08/teacher.html
 
-纯静态版，无需 Cloudflare、服务器、账户或数据库。约5—10分钟，四关各25分，总分100分。开始前填写姓名或昵称，班级选填。
+纯静态版，无需 Cloudflare、服务器、账户或数据库。约5—10分钟，四关各25分，总分100分。校园拼图使用南科大SUSTech标识实景照片（180°旋转），影像规律包含照片轮转题，校园推理包含海报选图与参观排序。开始前填写姓名或昵称，班级选填。
 
 ## 自动保存与汇总
 
@@ -19,4 +19,4 @@
 
 ## 构建与验证
 
-本包由 station-eight-minutes/build-static.cjs 构建，仅包含游戏与本机成绩管理文件。release.json 记录全部页面资源的 SHA-256。可运行 node verify.cjs 检查谜题与评分。
+本包由 station-eight-minutes/build-static.cjs 构建；图片来源与版权说明见 sources.html，参观条件为原创游戏规则，非真实校园管理或地理规则。，仅包含游戏与本机成绩管理文件。release.json 记录全部页面资源的 SHA-256。可运行 node verify.cjs 检查谜题与评分。

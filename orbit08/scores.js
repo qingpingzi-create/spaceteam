@@ -15,7 +15,7 @@
     if(typeof r.studentName!=='string'||!validName(r.studentName))throw Error('姓名或昵称无效');
     const studentName=normalize(r.studentName),className=normalize(r.className||'',32);
     if(!studentName||typeof r.className!=='string'||[...r.className].length>32||/[<>\p{C}]/u.test(className))throw Error('班级或组别无效');
-    if(!['2.0.0','2.1.0'].includes(r.version))throw Error('成绩文件版本不受支持');
+    if(!['2.0.0','2.1.0','3.0.0'].includes(r.version))throw Error('成绩文件版本不受支持');
     const startedAt=integer(r.startedAt,1,8640000000000000,'开始时间'),finishedAt=integer(r.finishedAt,startedAt,8640000000000000,'完成时间'),duration=integer(r.duration,0,540,'用时');
     if(Math.abs((finishedAt-startedAt)/1000-duration)>2)throw Error('用时与时间记录不一致');
     if(!Array.isArray(r.stages)||r.stages.length!==4)throw Error('需要四项能力记录');
@@ -23,7 +23,7 @@
       if(!s||s.index!==i||!Number.isFinite(s.progress)||s.progress<0||s.progress>1||!reasons.has(s.reason))throw Error('关卡记录无效');
       const actions=integer(s.actions,0,10000,'操作次数'),hints=integer(s.hints,0,2,'提示次数'),attempts=integer(s.attempts,0,100,'验证次数'),elapsed=integer(s.elapsed,0,C.stages[i].seconds,'关卡用时');
       if(s.reason==='unplayed'&&(actions||hints||attempts||s.progress||elapsed))throw Error('未作答关卡记录无效');
-      return {index:i,progress:s.progress,actions,hints,attempts,elapsed,reason:s.reason,...C.scoreStage({progress:s.progress,actions,hints,attempts:i===3?Math.max(0,attempts-1):0,engaged:actions>0||attempts>0,optimal:optimal[i]})};
+      return {index:i,progress:s.progress,actions,hints,attempts,elapsed,reason:s.reason,...C.scoreStage({progress:s.progress,actions,hints,attempts:i===3?Math.max(0,attempts-1):0,engaged:actions>0||attempts>0,optimal:i===0&&r.version!=='3.0.0'?13:optimal[i]})};
     });
     const scores=stages.map(s=>s.total);
     return {id:r.id,studentName,className,version:r.version,startedAt,finishedAt,duration,stages,total:scores.reduce((n,s)=>n+s,0),spatial:scores[0],planning:scores[1],pattern:scores[2],logic:scores[3],hints:stages.reduce((n,s)=>n+s.hints,0),completed:stages.filter(s=>s.progress>=1).length};
@@ -37,7 +37,7 @@
     listeners.forEach(fn=>fn({status:failed?'storage-error':'saved'}));
     return {added,duplicates,count:memory.length,durable:!failed};
   }
-  function payload(s){return {id:s.testId,studentName:s.participant.name,className:s.participant.className||'',version:'2.1.0',startedAt:s.startedAt,finishedAt:s.endedAt,duration:s.elapsed,stages:s.results.map((r,i)=>({index:i,progress:r.progress,actions:r.actions,hints:r.hints,attempts:r.attempts,elapsed:r.elapsed,reason:r.reason}))};}
+  function payload(s){return {id:s.testId,studentName:s.participant.name,className:s.participant.className||'',version:s.testVersion||'3.0.0',startedAt:s.startedAt,finishedAt:s.endedAt,duration:s.elapsed,stages:s.results.map((r,i)=>({index:i,progress:r.progress,actions:r.actions,hints:r.hints,attempts:r.attempts,elapsed:r.elapsed,reason:r.reason}))};}
   function saveResult(s){try{const result=merge([payload(s)]);listeners.forEach(fn=>fn({id:s.testId,status:result.durable?'saved':'storage-error'}));return result.durable;}catch(error){listeners.forEach(fn=>fn({id:s.testId,status:'error',error:error.message}));return false;}}
   function status(id){return records().some(r=>r.id===id)?(failed?'storage-error':'saved'):'local';}
   function parseFile(text){if(typeof text!=='string'||text.length>2000000)throw Error('单个文件不能超过2MB');let file;try{file=JSON.parse(text);}catch{throw Error('文件不是有效的 JSON 成绩文件');}if(file?.format!=='orbit08-results'||file.version!==1||!Array.isArray(file.records))throw Error('请选择由本游戏导出的 JSON 成绩文件');return file.records.map(validate);}
