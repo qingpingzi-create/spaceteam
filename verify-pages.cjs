@@ -5,8 +5,8 @@ const { runInNewContext } = require('node:vm');
 const scoring = require('./dist/scoring.js');
 
 const page = readFileSync(join(__dirname, 'index.html'), 'utf8');
-const assets = [...page.matchAll(/(?:src|href)="(\.\/dist\/[^"#]+)"/g)].map(match => match[1]);
-assert.equal(assets.length, 6);
+const assets = [...page.matchAll(/(?:src|href)="(\.\/dist\/[^"#]+)"/g)].map(match => match[1].split('?')[0]);
+assert.equal(assets.length, 8);
 for (const asset of assets) assert.ok(readFileSync(join(__dirname, asset)).length);
 assert.ok(page.indexOf('browser-board.js') < page.indexOf('cloud.js'));
 assert.match(page, /本机参与人数/);
@@ -51,6 +51,9 @@ async function verify() {
  assert.equal(live.rank, 2);
  assert.equal(live.rankedScore, board.items[1].score);
  assert.equal(live.items.filter(row => row.isYou).length, 1);
+ await post('/api/scores', { ...improvement, id: 'campus-run', theme: 'campus', records: records(220) });
+ assert.equal((await reloaded('/api/leaderboard?mode=keyboard')).items[1].id, 'run-3');
+ assert.equal((await reloaded('/api/leaderboard?mode=keyboard&theme=campus')).items[0].id, 'campus-run');
  console.log('PASS: Pages assets, browser-only standings, nickname and mode history, deduplication, live previews, reload persistence.');
 }
 verify().catch(error => { console.error(error); process.exitCode = 1; });

@@ -45,6 +45,11 @@ function harness(options = {}) {
   setTimeout, clearTimeout, requestAnimationFrame: fn => setTimeout(fn, 16), cancelAnimationFrame: clearTimeout,
   ReactionScore: scoring, matchMedia: () => ({ matches: false }), Date, Math, Intl, console, URL, Blob
  });
+ if (options.campus) {
+  doc.currentScript = { src: 'https://game.test/dist/campus.js' };
+  context.Image = class { async decode() {} };
+  vm.runInContext(fs.readFileSync(__dirname + '/dist/campus.js', 'utf8'), context);
+ }
  vm.runInContext(fs.readFileSync(__dirname + '/dist/app.js', 'utf8'), context, { filename: 'app.js' });
  function tick(ms) {
   const target = now + ms;
@@ -79,6 +84,36 @@ function harness(options = {}) {
  }
  return { $, tick, until, press, pointer, oneTrial, doc, storage, event, windowListeners };
 }
+
+async function checkCampus() {
+ const h = harness({ campus: true });
+ assert.match(h.$('homeTitle').innerHTML, /南科大/);
+ assert.equal((h.$('campusPhotos').innerHTML.match(/<img/g) || []).length, 4);
+ h.$('startButton').click(); h.$('readyButton').click(); await new Promise(resolve => setImmediate(resolve));
+ for (let i = 0; i < 10; i++) {
+  h.until(() => h.$('arena').className === 'arena campus-signal');
+  h.tick(280); h.press(); h.tick(1200);
+ }
+ assert.equal(h.$('gameTitle').textContent, '地标辨认');
+ h.$('readyButton').click(); await new Promise(resolve => setImmediate(resolve));
+ const labels = { entrance: '理学院与正门', stone: '校名石', sports: '风雨操场', lake: '湖畔生活区' };
+ let matching = 0;
+ for (let i = 0; i < 20; i++) {
+  h.until(() => h.$('arena').className === 'arena campus-signal');
+  const screen = h.$('arenaContent').innerHTML;
+  const shown = screen.match(/campus\/(\w+)\.jpg/)[1];
+  const cue = screen.match(/<strong>(.*?)<\/strong>/)[1];
+  if (labels[shown] === cue) { matching++; h.tick(320); h.press(); } else h.tick(1400);
+  h.tick(1400);
+ }
+ assert.equal(matching, 14);
+ const report = JSON.parse(h.storage.get('space-crew-flights-v1'))[0];
+ assert.equal(report.theme, 'campus');
+ assert.equal(report.result.correct, 30);
+ assert.equal(report.records.filter(entry => entry.outcome === 'correctReject').length, 6);
+ console.log('PASS: campus photo preparation, 10 simple stimuli, 14 matches and 6 distractors with neutral cues, saved campus report.');
+}
+checkCampus().catch(error => { console.error(error); process.exitCode = 1; });
 
 // A full, correctly completed 30-trial challenge, including result/history.
 {

@@ -82,19 +82,20 @@
 
  <main>
   <section id="homeScreen" class="screen home-screen">
-   <div class="page-heading"><div><div class="eyebrow">MISSION CONTROL <span>/</span> 准备就绪</div><h1>你的反应，<span>能有多快？</span></h1><p>集中注意，捕捉信号。准备好加入这场太空挑战了吗？</p></div><div class="edition"><span>课堂挑战计划</span><strong>约 3 分钟 <i>·</i> 2 项任务</strong></div></div>
+   <div class="page-heading"><div><div class="eyebrow">反应力测试</div><h1 id="homeTitle">你的反应，<span>能有多快？</span></h1><p id="homeIntro">集中注意，捕捉信号。准备好加入这场太空挑战了吗？</p></div><div class="edition"><span>课堂挑战计划</span><strong>约 3 分钟 <i>·</i> 2 项任务</strong></div></div>
    <div class="home-grid">
     <aside class="mission-panel">
      <div class="panel-label">今日任务 <span>02 MISSIONS</span></div>
-     <div class="mission-item"><span class="mission-icon lime"><svg class="icon"><use href="#i-rocket"/></svg></span><div><div class="mission-title">火箭发射 <span>10 次</span></div><p>等待绿灯，立即出发</p><small>反应速度</small></div></div>
-     <div class="mission-item"><span class="mission-icon cyan"><svg class="icon"><use href="#i-shield"/></svg></span><div><div class="mission-title">保护飞船 <span>20 次</span></div><p>拦截陨石，放行友军</p><small>判断准确 · 稳住节奏</small></div></div>
+     <div class="campus-theme-control" id="themeControl" hidden><label class="control-label" for="themeSelect">题目主题</label><div class="select-wrap"><select id="themeSelect"><option value="campus">南科大校园实景</option><option value="space">太空小队</option></select></div></div>
+     <div class="mission-item"><span class="mission-icon lime"><svg class="icon"><use href="#i-rocket"/></svg></span><div><div class="mission-title"><b id="missionOneName">火箭发射</b> <span>10 次</span></div><p id="missionOneHint">等待绿灯，立即出发</p><small>反应速度</small></div></div>
+     <div class="mission-item"><span class="mission-icon cyan"><svg class="icon"><use href="#i-shield"/></svg></span><div><div class="mission-title"><b id="missionTwoName">保护飞船</b> <span>20 次</span></div><p id="missionTwoHint">拦截陨石，放行友军</p><small>判断准确 · 稳住节奏</small></div></div>
      <div class="launch-controls"><label class="control-label" for="playerNickname">玩家昵称</label><input class="preflight-nickname" id="playerNickname" name="nickname" type="text" maxlength="32" autocomplete="nickname" placeholder="请输入昵称，不用真实姓名" aria-describedby="nicknameError"><p class="nickname-error" id="nicknameError" role="alert"></p><label class="control-label" for="inputMode">选择操作方式</label><div class="select-wrap"><select id="inputMode"><option value="keyboard">空格键</option><option value="mouse">鼠标点击</option><option value="touch">触屏点击</option></select></div>
       <button id="startButton" class="button primary"><svg class="icon"><use href="#i-play"/></svg> 开始正式挑战</button>
       <button id="practiceButton" class="button secondary">先练习一下 <span>8 次 · 不计分</span></button>
       <p class="local-note"><svg class="icon"><use href="#i-shield"/></svg> 正式挑战完成后自动保存到积分榜</p>
      </div>
     </aside>
-    <div class="hero-scene" aria-label="一艘准备出发的绿色火箭漂浮在星球上方">
+    <div id="spaceHero" class="hero-scene" aria-label="一艘准备出发的绿色火箭漂浮在星球上方">
      <div class="star-field" aria-hidden="true"></div><div class="scene-grid" aria-hidden="true"></div>
      <div class="scene-tag"><span class="pill-dot"></span> 探索你的反应潜能</div>
      <div class="orbital orbital-one" aria-hidden="true"></div><div class="orbital orbital-two" aria-hidden="true"></div>
@@ -105,6 +106,11 @@
      <div class="floating-label reaction-label"><svg class="icon"><use href="#i-bolt"/></svg><div><small>每一毫秒，都算数</small><strong>专注 · 判断 · 行动</strong></div></div>
      <div class="scene-bottom"><span>下一站：更好的自己</span><div class="signal-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
     </div>
+    <section class="campus-gallery" id="campusHero" aria-label="南方科技大学校园地标预览" hidden>
+     <h2>先认识四个校园地标</h2><p>第二关会给出地标名称，看到对应的实景照片才操作。</p>
+     <div class="campus-photo-grid" id="campusPhotos"></div>
+     <details class="campus-credit"><summary>照片来源与许可</summary><ul id="campusCredits"></ul><p>照片来自 Wikimedia Commons，使用 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> 许可。网页使用缩小后的照片。</p></details>
+    </section>
    </div>
    <div class="skill-strip"><div><span class="strip-icon"><svg class="icon"><use href="#i-bolt"/></svg></span><span><strong>快一点</strong><small>抓住信号，及时响应</small></span></div><div><span class="strip-icon"><svg class="icon"><use href="#i-target"/></svg></span><span><strong>准一点</strong><small>看清目标，再做判断</small></span></div><div><span class="strip-icon"><svg class="icon"><use href="#i-chart"/></svg></span><span><strong>稳一点</strong><small>保持专注，找到节奏</small></span></div><button id="scoreInfoButton">评分怎么算？ <svg class="icon"><use href="#i-help"/></svg></button></div>
    <div class="personal-best" id="personalBest"></div>

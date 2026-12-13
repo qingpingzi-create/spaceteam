@@ -6,6 +6,8 @@
  const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
  const normalize = value => value.normalize('NFKC').trim().replace(/\s+/g, ' ');
  let report = null, view = 'ranking', mode = 'keyboard', offset = 0, items = [], generation = 0, busy = false, payload = null, memoryProfiles = [];
+ let boardTheme = 'space';
+ const themeName = theme => theme === 'campus' ? '南科大校园' : '太空小队';
  let active = null, phase = 'home', liveTimer = null, boardTimer = null, liveGeneration = 0, liveBusy = false, liveQueued = false, pendingLive = null, pendingLiveError = '', lastRank = null, previousRanks = new Map(), previousScope = '';
  function read(key, fallback) { try { const value = JSON.parse(localStorage.getItem(key) || 'null'); return value || fallback; } catch { return fallback; } }
  function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } }
@@ -51,8 +53,8 @@
   report.nickname = nickname; report.cloudStatus = status;
   const local = read(STORE, []);
   if (Array.isArray(local)) write(STORE, local.map(r => r.id === report.id ? { ...r, nickname, cloudStatus: status } : r));
-  $('resultPlayerName').textContent = nickname;
-  const prior = Array.isArray(local) ? local.find(r => r.id !== report.id && r.mode === report.mode && r.nickname?.toLocaleLowerCase('zh-CN') === nickname.toLocaleLowerCase('zh-CN')) : null;
+  $('resultPlayerName').textContent = report.theme === 'campus' ? `${nickname} · ${themeName(report.theme)}` : nickname;
+  const prior = Array.isArray(local) ? local.find(r => r.id !== report.id && r.mode === report.mode && (r.theme || 'space') === (report.theme || 'space') && r.nickname?.toLocaleLowerCase('zh-CN') === nickname.toLocaleLowerCase('zh-CN')) : null;
   const delta = prior ? report.result.total - prior.result.total : null;
   $('resultImprovement').textContent = prior ? `昵称「${nickname}」本次 ${report.result.total} 分，${delta > 0 ? '比上次提高 ' + delta + ' 分' : delta === 0 ? '与上次同分' : '比上次低 ' + Math.abs(delta) + ' 分'}。请在同设备、同操作方式下比较。` : `这是昵称「${nickname}」在本机的第一份${names[report.mode]}记录。继续挑战，就能比较自己的进步。`;
  }
@@ -78,7 +80,7 @@
   $('resultBoardButton').addEventListener('click', open);
   try {
    const player = profileFor(value.nickname);
-   payload = { id: value.id, nickname: value.nickname, playerToken: player.token, mode: value.mode, records: value.records };
+   payload = { id: value.id, nickname: value.nickname, playerToken: player.token, mode: value.mode, theme: value.theme, records: value.records };
    storeNickname(value.nickname, 'pending');
    await submitResult();
   } catch { $('submissionStatus').textContent = '无法识别昵称档案，成绩已保存在本机。'; }
@@ -92,7 +94,7 @@
    const emptyTitle = view === 'ranking' ? '还没有上榜成绩' : '这个昵称还没有此操作方式的成绩';
    $('leaderboardContent').innerHTML = `<div class="empty-state"><h3>${emptyTitle}</h3><p>开始前填写昵称，完成正式挑战就能留下记录。</p></div>`; return;
   }
-  const scope = `${view}:${mode}`, sameScope = previousScope === scope;
+  const scope = `${view}:${mode}:${boardTheme}`, sameScope = previousScope === scope;
   $('leaderboardContent').innerHTML = `<div class="ranking-table-wrap"><table class="ranking-table"><thead><tr><th>${view === 'ranking' ? '排名 / 变化' : '次数'}</th><th>玩家 / 时间</th><th>得分</th><th>反应 / 正确率</th></tr></thead><tbody>${items.map((r, i) => {
    const previous = sameScope && r.playerRef ? previousRanks.get(r.playerRef) : undefined;
    const change = previous === undefined ? null : previous - r.rank;
@@ -108,6 +110,7 @@
  }
  async function loadBoard(append = false, silent = false) {
   const wanted = Math.max(20, items.length);
+  const filters = `mode=${mode}&theme=${boardTheme}`;
   const run = ++generation;
   if (!append) { offset = 0; if (!silent) { items = []; $('leaderboardContent').innerHTML = '<p class="board-loading">正在读取飞行记录…</p>'; } }
   busy = true; $('boardLoadMore').disabled = true; $('boardRefreshButton').disabled = true;
@@ -115,19 +118,20 @@
   try {
    let data;
    if (view === 'ranking') {
-    data = await request(`/api/leaderboard?mode=${mode}&offset=${offset}`);
-    if (silent) { let merged = [...data.items]; while (data.hasMore && merged.length < wanted) { data = await request(`/api/leaderboard?mode=${mode}&offset=${merged.length}`); merged.push(...data.items); } data.items = merged; }
+    data = await request(`/api/leaderboard?${filters}&offset=${offset}`);
+    if (silent) { let merged = [...data.items]; while (data.hasMore && merged.length < wanted) { data = await request(`/api/leaderboard?${filters}&offset=${merged.length}`); merged.push(...data.items); } data.items = merged; }
    }
    else {
     const player = profiles()[Number($('historyPlayerSelect').value)];
     if (!player) { $('leaderboardContent').innerHTML = '<div class="empty-state"><h3>先留下一个昵称</h3><p>完成正式挑战后，可以在这里查看你的历史成绩。</p></div>'; return; }
-    data = await request(`/api/history?mode=${mode}&offset=${offset}`, { headers: { Authorization: `Bearer ${player.token}` } });
+    data = await request(`/api/history?${filters}&offset=${offset}`, { headers: { Authorization: `Bearer ${player.token}` } });
    }
    if (run !== generation) return;
    if (view === 'ranking') setStats(data);
    items = append ? [...items, ...data.items] : data.items; offset = items.length;
    drawRows(); $('boardLoadMore').hidden = !data.hasMore;
-   $('boardStatus').textContent = view === 'ranking' ? `${names[mode]}榜 · ${data.count} 位玩家 · 已自动更新` : `共 ${data.count} 次正式成绩 · 最新在前`;
+   const label = browserBoard ? `${themeName(boardTheme)} · ` : '';
+   $('boardStatus').textContent = view === 'ranking' ? `${label}${names[mode]}榜 · ${data.count} 位玩家 · 已自动更新` : `${label}共 ${data.count} 次正式成绩 · 最新在前`;
   } catch (error) {
    if (run !== generation) return;
    if (!append) $('leaderboardContent').innerHTML = `<div class="empty-state"><h3>成绩记录暂时无法读取</h3><p>${escape(error.message || '请稍后点击刷新再试。')}</p></div>`;
@@ -139,6 +143,7 @@
  }
  function open() {
   window.dispatchEvent(new Event('spacecrew:pause'));
+  boardTheme = browserBoard && $('themeSelect')?.value === 'campus' ? 'campus' : 'space';
   mode = $('inputMode').value; view = 'ranking'; fillProfiles(); updateFilters();
   if (!$('leaderboardDialog').open) $('leaderboardDialog').showModal();
   const loading = loadBoard(); scheduleBoard(); return loading;
@@ -184,7 +189,7 @@
   if (!active || active.isPractice) return;
   if (liveBusy) { liveQueued = true; return; }
   liveBusy = true; liveQueued = false;
-  const version = liveGeneration, snapshot = { id: active.id, nickname: active.nickname, playerToken: active.player.token, mode: active.mode, records: [...active.records] };
+  const version = liveGeneration, snapshot = { id: active.id, nickname: active.nickname, playerToken: active.player.token, mode: active.mode, theme: active.theme, records: [...active.records] };
   try {
    const data = await request('/api/live-position', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(snapshot) });
    if (version !== liveGeneration || !active) return;

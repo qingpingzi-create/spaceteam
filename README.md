@@ -22,6 +22,8 @@
 
 ## 游戏
 
+- GitHub Pages 版默认打开南科大校园主题，可在首页切换回太空小队。校园快拍在随机等待后显示校园照片，见图即操作。地标辨认先给出名称，随机显示匹配或不匹配的照片。两套题目按主题和操作方式各自排名，旧记录仍归在太空小队。
+- 校园照片由 Sparktour 拍摄，来自 Wikimedia Commons，使用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 许可。以下原图均已缩小供网页加载：[理学院与正门](https://commons.wikimedia.org/wiki/File:College_of_Science_Building_of_Southern_University_of_Science_and_Technology_202205.jpg)、[校名石](https://commons.wikimedia.org/wiki/File:Name_Stone_of_SUSTech.jpg)、[风雨操场](https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_sports_center_of_SUSTech.jpg)、[湖畔生活区](https://commons.wikimedia.org/wiki/File:Lakeside_living_area_of_SUSTech_in_the_dusk.jpg)。
 - 操作方式：空格键、鼠标、触屏。整轮只接受选择的操作方式，记录也按操作方式分别比较。
 - 练习：3 次发射 + 5 次保护飞船；不评分、不存入记录。
 - 正式：10 次发射 + 20 次保护飞船（14 个陨石、6 艘友军，顺序随机）。

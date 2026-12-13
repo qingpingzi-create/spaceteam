@@ -11,10 +11,13 @@ function replaceText(before, after) {
 
 replaceText('  <script defer src="cloud.js"></script>',
  '  <script defer src="browser-board.js"></script>\n  <script defer src="cloud.js"></script>');
-for (const name of ['favicon.svg', 'styles.css', 'scoring.js', 'app.js', 'browser-board.js', 'cloud.js']) {
+replaceText('  <script defer src="app.js"></script>',
+ '  <link rel="stylesheet" href="campus.css">\n  <script defer src="campus.js"></script>\n  <script defer src="app.js"></script>');
+for (const name of ['favicon.svg', 'styles.css', 'campus.css', 'campus.js', 'scoring.js', 'app.js', 'browser-board.js', 'cloud.js']) {
  readFileSync(join(source, name)); // Fail the build if a published asset is missing.
- replaceText(`="${name}"`, `="./dist/${name}"`);
+ replaceText(`="${name}"`, `="./dist/${name}${name === 'favicon.svg' ? '' : '?v=campus1'}"`);
 }
+for (const photo of ['entrance', 'stone', 'sports', 'lake']) readFileSync(join(source, 'campus', `${photo}.jpg`));
 
 replaceText('正式挑战完成后自动保存到积分榜', '正式成绩自动保存到此浏览器的积分榜');
 replaceText('正在连接共享数据…', '正在读取本机数据…');
