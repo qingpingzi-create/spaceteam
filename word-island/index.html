@@ -249,7 +249,9 @@ if(restore&&next&&Array.isArray(next.ids)&&next.ids.length<=10&&next.ids.every(w
 }
 deck=shuffle(r?words.filter(a=>state.bad.includes(a[0])):pool).slice(0,10);n=score=0;ask()}
 grade.value=state.grade||grade.value;grade.onchange=()=>{state.grade=grade.value;save();start()};levelBox.onchange=t.onchange=m.onchange=()=>start()
+let nextTimer
 function ask(){
+clearTimeout(nextTimer)
 stats();locked=false;q=deck[n];mode=m.selectedIndex
 $('count').textContent=(reviewing?'复习 ':'')+(n+1)+' / '+deck.length
 $('round').innerHTML=deck.map((_,i)=>'<i class="'+(i<n?'done':i==n?'now':'')+'"></i>').join('')
@@ -268,10 +270,21 @@ document.querySelectorAll('#answers button,#answers input').forEach((b,i)=>{b.di
 playNotes(ok?[659,988]:[330,262])
 if(ok){score++;state.run++;if(reviewing)state.bad=state.bad.filter(x=>x!=q[0])}
 else{state.run=0;if(!state.bad.includes(q[0]))state.bad.push(q[0])}
-$('foot').innerHTML='<span>'+(ok?'✅ 答对了':'❌ 已记入错词本')+'<br>'+q[0]+' · '+q[1]+'</span><button class=gold onclick="advance()">'+(n+1==deck.length?'查看成绩':'下一题')+' →</button>'
-if(ok&&[5,10,20].includes((state.run-1)%20+1))reward(pick((state.run-1)%20+1))
+$('foot').innerHTML='<span>'+(ok?'✅ 答对了':'❌ 已记入错词本')+'<br>'+q[0]+' · '+q[1]+'</span>'+(ok?'':'<button class=gold onclick="advance()">'+(n+1==deck.length?'查看成绩':'下一题')+' →</button>')
+if(ok){
+ const goal=(state.run-1)%20+1,won=[5,10,20].includes(goal)
+ if(won)reward(pick(goal))
+ const opening=won?p.querySelector('.opening'):null
+ nextTimer=setTimeout(function proceed(){
+  if(p.open){
+   if(!opening||!p.contains(opening)){nextTimer=setTimeout(proceed,250);return}
+   p.close()
+  }
+  advance()
+ },won?2600:750)
+}
 logAnswer(ok);save();stats()}
-function advance(){if(!locked)return;if(++n<deck.length)ask();else{n--;modal('<h2>本轮答对 '+score+' / '+deck.length+' 题</h2><p>累计获得 '+state.total+' 张卡片，连对进度保留到下一轮。</p>'+ (state.bad.length?'<button onclick="start(true)">复习错词</button> ':'')+'<button class=gold onclick="start()">再来一轮</button>')}}
+function advance(){clearTimeout(nextTimer);if(!locked)return;if(++n<deck.length)ask();else{n--;modal('<h2>本轮答对 '+score+' / '+deck.length+' 题</h2><p>累计获得 '+state.total+' 张卡片，连对进度保留到下一轮。</p>'+ (state.bad.length?'<button onclick="start(true)">复习错词</button> ':'')+'<button class=gold onclick="start()">再来一轮</button>')}}
 function day(d=new Date()){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function logAnswer(ok){
  const now=new Date(),date=day(now),w=q[0]
