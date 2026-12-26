@@ -21,8 +21,8 @@ details{margin-top:16px;font-size:13px;text-align:left;line-height:1.7;color:#52
 .opening,.opening *,.opening:before{pointer-events:none}
 .opening{overflow:clip;overflow-clip-margin:14px}
 @media(prefers-reduced-motion:reduce){.opening:before,.burst{display:none}*,*:after{animation:none!important}}
-.filters{margin:18px 0;position:sticky;top:0;background:#fffdf0;padding:6px 0 10px;z-index:3}.filters button{padding:6px;font-size:13px}#cards{grid-template-columns:repeat(2,minmax(0,1fr))}#cards>div{min-width:0;content-visibility:auto;contain-intrinsic-height:auto 250px}#cards strong{font-size:13px}</style>
-<canvas id=sky></canvas><header><h1 id=logo></h1><button id=sfx aria-label="游戏音效" onclick="toggleSound()"></button><button id=review onclick="mistakes()">错词本</button><button id=album onclick="collection()">图鉴</button></header>
+.filters{margin:18px 0;position:sticky;top:0;background:#fffdf0;padding:6px 0 10px;z-index:3}.filters button{padding:6px;font-size:13px}#cards{grid-template-columns:repeat(2,minmax(0,1fr))}#cards>div{min-width:0;content-visibility:auto;contain-intrinsic-height:auto 250px}#cards strong{font-size:13px}header{padding-bottom:12px}main{margin:0 auto}.ledger{width:min(calc(100% - 44px),976px);margin:6px auto 0;padding:12px 18px;display:flex;gap:10px;align-items:center;justify-content:space-between;border:3px solid #202747;border-radius:16px;background:#efffff;box-shadow:0 4px #202747}.ledger button{white-space:nowrap;background:#ffe578}.ledger>div,#userBtn{overflow-wrap:anywhere}#lastText,.caption,.logrow small{color:#515575;font-size:14px;margin-top:5px}#auth label{display:block;text-align:left;margin:15px 0}#auth input,#auth select{width:100%;margin-top:6px}#auth input[type=checkbox]{width:auto;box-shadow:none}#msg{color:#923819;font-size:14px}table{width:100%;font-size:14px;margin:20px 0;border-collapse:collapse}td,th,.logrow{padding:10px 2px;border-bottom:1px solid #ccc}.logrow{text-align:left;overflow-wrap:anywhere}#note:not(:empty){position:fixed;bottom:0;width:100%;padding:10px;color:#902310;z-index:4}#userBtn{max-width:100%}@media(max-width:760px){header{justify-content:center}h1{width:100%;justify-content:center}.ledger{width:calc(100% - 24px);font-size:14px;padding:9px;gap:6px}.ledger button{padding:8px;font-size:13px}#lastText{font-size:12px}.row button{font-size:14px;padding:8px}header button{font-size:12px;padding:6px}} </style>
+<canvas id=sky></canvas><header><h1 id=logo></h1><button id=sfx aria-label="游戏音效" onclick="toggleSound()"></button><button id=review onclick="mistakes()">错词本</button><button id=album onclick="collection()">图鉴</button><button id=userBtn onclick="account()">登录 / 注册</button></header><div class=ledger><div><strong id=summaryText></strong><div id=lastText></div></div><button onclick="records()">学习记录</button></div>
 <main><section><div class=row><select id=grade aria-label="年级"><option>主题精选</option><option>七年级</option><option selected>八年级</option><option>九年级</option><option>高一</option><option>高二</option><option>高三</option><option>高考综合</option><option>全部词库</option></select><select id=topic aria-label=主题></select><select id=mode aria-label=玩法><option>英选中</option><option>中选英</option><option>拼写挑战</option></select><span id=count></span></div><div class=row style="margin-top:16px"><select id=level aria-label="词汇难度"><option>混合难度</option><option>基础巩固</option><option selected>八年级精选</option><option>进阶拓展</option></select><small id=pool></small></div><details><summary>词库与奖励规则</summary>七年级到高三按初高中词表、词频及词长估算分级，不对应特定教材。高考综合与年级词库有重合，供备考练习，非官方考纲。切换到「主题精选」可练原版 280 词。<br>每轮 10 题，连对跨轮累积。每 20 题一个周期，第 5、10、20 题分别发普通卡、稀有卡、闪卡，答错重新计数。<br>词表来自 <a href="https://github.com/C3H3-AI/vocab-wordbank">vocab-wordbank（KyleBing、lilinji）</a>，词频参考 <a href="https://github.com/first20hours/google-10000-english">Google 10000 English</a>。</details><div class=track id=round></div><small id=hint></small><div id=word></div><div id=answers></div><div class=row id=foot aria-live=polite></div></section>
 <aside><div class=row><span>✦ 下一张奖励</span><small id=combo></small></div><div id=prize></div><div class=track id=stars></div><div id=left></div></aside></main><div id=note></div><dialog id=pop></dialog>
 <script>
@@ -91,9 +91,102 @@ let s='';rows.forEach((r,y)=>[...r].forEach((v,x)=>{if(v!='.')s+='<rect x="'+x+'
 return '<svg width="'+size+'" viewBox="0 -1 18 20" shape-rendering="crispEdges">'+s+'</svg>'}
 $('logo').innerHTML=sprite(0,43)+'词灵岛'
 function card(i){return '<div class="card tier'+(rarity(i))+'"><div class=row><strong>'+names[i]+'</strong><small>NO. '+String(i+1).padStart(3,'0')+'</small></div><div class=art style="--c:#'+colors[(i+3)%8]+'">'+sprite(i)+'</div><small>'+tiers[rarity(i)]+' · '+['森林','浮云','火山','深海','花园','日光','冰川','月影'][i%8]+'系 ★</small></div>'}
-let state={bad:[],run:0,total:0},key='wordIslandV1'
-try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{$('note').textContent='浏览器未开放存储，本次进度仅在当前页面有效'}}
+const guestKey='wordIslandV1',prefix='wordIsland.account.',dict=new Map(words.map(w=>[w[0],w]))
+let active='',secret=null,salt='',revision=null,pending=Promise.resolve(),failed=false
+const empty=()=>({bad:[],run:0,total:0,expanded:true,bag:Array(100).fill(0)})
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+function guest(){try{return JSON.parse(localStorage.getItem(guestKey))||empty()}catch{return empty()}}
+let state=guest()
+function initHistory(){
+ state.bad=state.bad.filter(w=>dict.has(w))
+ state.days??={};state.recent??=[];state.errors??={};state.best=Math.max(state.run,state.best||0)
+}
+initHistory()
+function accounts(){try{return Object.keys(localStorage).filter(k=>k.startsWith(prefix)).map(k=>k.slice(prefix.length)).filter(validName)}catch{return []}}
+function validName(x){return /^[a-zA-Z0-9_\u4e00-\u9fff-]{1,16}$/.test(x)}
+const bytes=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0))
+function encode(buffer){
+ const u=new Uint8Array(buffer);let s=''
+ for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192))
+ return btoa(s)
+}
+const random=n=>crypto.getRandomValues(new Uint8Array(n))
+async function derive(pass,s){
+ const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes(s),iterations:600000},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+async function seal(data,k,s){
+ const iv=random(12),box=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(data))
+ return JSON.stringify({format:'word-island-1',salt:s,iv:encode(iv),box:encode(box)})
+}
+async function unlock(raw,pass){
+ const a=JSON.parse(raw)
+ if(a.format!=='word-island-1')throw Error()
+ let k=await derive(pass,a.salt),data=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(a.iv)},k,bytes(a.box))))
+ if(!Array.isArray(data.bad)||!Array.isArray(data.bag)||data.bag.length!==100||!data.bag.every(Number.isSafeInteger)||![data.run,data.total].every(Number.isSafeInteger))throw Error()
+ if(!Array.isArray(data.recent)||!data.recent.every(x=>typeof x?.date==='string'&&typeof x.word==='string')||!data.days||!data.errors||!Number.isSafeInteger(data.best))throw Error()
+ if(data.prefs&&(!Array.isArray(data.prefs)||!data.prefs.every(Number.isSafeInteger)))throw Error()
+ return [data,k,a.salt]
+}
+function warn(){failed=true;$('note').textContent='保存失败。请勿关闭页面，检查浏览器存储空间或其他标签页，先导出备份。'}
+function save(){
+ try{
+ const data=JSON.stringify(state)
+ if(!active){localStorage.setItem(guestKey,data);return}
+ const id=prefix+active,k=secret,s=salt
+ pending=pending.then(async()=>{
+ const raw=await seal(data,k,s)
+ if(localStorage.getItem(id)!==revision)throw Error()
+ localStorage.setItem(id,raw);revision=raw
+ failed=false;$('note').textContent=''
+ }).catch(warn)
+ }catch{warn()}
+}
+function account(view='login'){
+ if(active){modal('<h2>'+esc(active)+' · 本机账号</h2><p>学习记录保存在当前浏览器。清理浏览数据或换手机前请导出备份，恢复时需要原密码。</p><p><button class=gold onclick="backup()">导出加密备份</button></p><button onclick="logout()">退出登录</button> <button onclick="p.close()">返回</button><p id=msg role=alert></p>');return}
+ let list=accounts(),reg=view==='new',imp=view==='import',old=guest()
+ if(!list.length&&!imp)reg=true
+ const title=imp?'恢复备份':reg?'创建本机账号':'本机登录'
+ modal('<h2>'+title+'</h2><form id=auth><label>'+(imp?'恢复到新昵称':'昵称')+(reg||imp?'<input id=nick required maxlength=16 placeholder="中文、字母、数字、下划线或短横线">':'<select id=nick>'+list.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select>')+'</label>'+(imp?'<label>加密备份文件<input type=file required id=upload accept=".json"></label>':'')+'<label>'+(imp?'备份原密码':'本机密码')+'<input id=pw required type=password minlength=6 maxlength=128 autocomplete="'+(reg?'new-password':'current-password')+'" placeholder="至少 6 位"></label>'+(reg?'<label>确认密码<input id=again required type=password autocomplete=new-password></label>':'')+(reg&&(old.total||old.bad.length||old.run||old.recent?.length)?'<label><input id=inherit type=checkbox>复制游客记录（卡片 '+Number(old.total)+' 张，错词 '+old.bad.length+' 个）</label>':'')+'<p id=msg role=alert></p><button class=gold>'+title+'</button></form><p class=caption>仅保存在此浏览器，请勿使用真实姓名或常用密码。密码无法找回，换设备请先导出备份。</p><div class=row>'+(list.length&&(reg||imp)?'<button onclick="account()">去登录</button>':'')+(!reg?'<button onclick="account(\'new\')">注册</button>':'')+(!imp?'<button onclick="account(\'import\')">恢复备份</button>':'')+'<button onclick="p.close()">游客练习</button></div>')
+ let form=$('auth')
+ form.onsubmit=async e=>{
+ e.preventDefault()
+ const id=$('nick').value.trim(),pass=$('pw').value,msg=$('msg'),btn=form.querySelector('button')
+ if(!validName(id)){msg.textContent='请使用 1 至 16 个中文、字母、数字、下划线或短横线';return}
+ if(reg&&pass!==$('again').value){msg.textContent='两次密码不一致';return}
+ if(!window.crypto?.subtle){msg.textContent='请使用支持安全加密的浏览器打开 HTTPS 网址';return}
+ btn.disabled=true;msg.textContent='正在打开存档…'
+ try{
+ let raw=localStorage.getItem(prefix+id),data,k,s
+ if((reg||imp)&&raw!==null){msg.textContent='昵称已存在，换一个昵称即可保留两份记录';return}
+ if(reg){
+ data=$('inherit')?.checked?guest():empty();data.days??={};data.recent??=[];data.errors??={};data.best??=data.run;s=encode(random(16));k=await derive(pass,s)
+ raw=await seal(JSON.stringify(data),k,s)
+ }else{
+ if(imp){let file=$('upload').files[0];if(file.size>6000000)throw Error();raw=await file.text()}
+ ;[data,k,s]=await unlock(raw,pass)
+ }
+ if(!form.isConnected||!p.open)return
+ if(reg||imp){if(localStorage.getItem(prefix+id)!==null)throw Error();localStorage.setItem(prefix+id,raw)}
+ active=id;secret=k;salt=s;revision=raw;state=data;failed=false;$('note').textContent=''
+ initHistory();resume()
+ }catch(err){msg.textContent=reg?'未能保存，请检查浏览器存储权限和空间':imp?'备份文件或原密码不正确，或没有足够空间':'密码不正确或存档不可用'}
+ finally{btn.disabled=false}
+ }
+}
+async function backup(){
+ try{
+ const raw=await seal(JSON.stringify(state),secret,salt)
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}))
+ link.download='词灵岛-'+active+'-'+day()+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+ $('msg').textContent='请保留下载的文件和密码。恢复时在登录页选择「恢复备份」。'
+ }catch{$('msg').textContent='导出失败，请重试'}
+}
+async function logout(){
+ await pending
+ if(failed&&!confirm('最近记录尚未保存。确认放弃未保存内容并退出？'))return
+ active='';secret=revision=null;salt='';state=guest();failed=false;$('note').textContent='';initHistory();resume();account()
+}
 if(!state.expanded){state.legacy=state.total;state.expanded=true;save()}
 function previous(i){let old=state.legacy||0,added=state.total-old
 return (i<8?Math.max(0,Math.ceil((old-i)/8)):0)+Math.max(0,Math.ceil((added-(i-Math.min(old,8)+24)%24)/24))}
@@ -140,15 +233,20 @@ let first=!state.bag[i];state.bag[i]++;state.total++
 modal('<h2>连对 '+state.run+' 题 · '+tiers[rarity(i)]+'！</h2><div class="opening tier'+(rarity(i))+'"><div class="burst"></div>'+card(i)+'</div><p>'+(first?'新伙伴加入图鉴！':'已拥有 '+copies(i)+' 张')+'</p><button class=gold onclick="p.close();advance()">继续挑战 →</button>')}
 let t=$('topic'),m=$('mode'),p=$('pop'),deck,n,score,q,locked,reviewing,options,mode
 t.innerHTML=['全部主题',...groups].map(x=>'<option>'+x+'</option>').join('')
-function stats(){
+function stats(){dashboard();
 $('review').textContent='错词本 '+state.bad.length;$('album').textContent='图鉴 '+names.filter((_,i)=>copies(i)).length+'/'+names.length
 let goal=target(),r=state.run%20,from=goal==20?10:goal==10?5:0
 $('combo').textContent='连对 '+state.run+' 题';$('prize').innerHTML=card(pick(goal))
 $('stars').innerHTML=Array.from({length:goal-from},(_,i)=>'<em class="'+(i<r-from?'lit':'')+'">★</em>').join('')
 $('left').textContent='再连对 '+(goal-r)+' 题，领取'+tiers[rarity(pick(goal))]+'！'}
-function start(r=false){
+function start(r=false,restore=false){
 p.close();reviewing=r;let g=grade.selectedIndex;t.hidden=levelBox.hidden=g!==0;let pool=g?words.filter(a=>g===8||(g===7?a[5]:a[4]===g)):words.filter(a=>a[2]>=0&&(!t.selectedIndex||a[2]==t.selectedIndex-1)&&(!levelBox.selectedIndex||a[3]==levelBox.selectedIndex))
 $('pool').textContent=(r?'复习 '+state.bad.length:'已选 '+pool.length)+' 词 · 共 '+words.length+' 词'
+const next=state.next
+if(restore&&next&&Array.isArray(next.ids)&&next.ids.length<=10&&next.ids.every(w=>dict.has(w))&&Number.isInteger(next.index)&&next.index>=0&&next.index<next.ids.length){
+ deck=next.ids.map(w=>dict.get(w));n=next.index;score=Number(next.score);reviewing=!!next.reviewing
+ $('pool').textContent=(reviewing?'继续复习':'接上次进度')+' · 本轮已答对 '+score+' 题';ask();return
+}
 deck=shuffle(r?words.filter(a=>state.bad.includes(a[0])):pool).slice(0,10);n=score=0;ask()}
 grade.value=state.grade||grade.value;grade.onchange=()=>{state.grade=grade.value;save();start()};levelBox.onchange=t.onchange=m.onchange=()=>start()
 function ask(){
@@ -161,7 +259,7 @@ options=shuffle([q,...shuffle(words.filter(a=>a!=q&&a[4]==q[4]&&!a[1].split(/[�
 $('answers').style.display=mode==2?'block':'grid'
 $('answers').innerHTML=mode==2?'<form onsubmit="event.preventDefault();check(this.elements[0].value.trim().toLowerCase()==q[0].toLowerCase())"><input required pattern=".*[a-zA-Z].*" autocomplete=off autocapitalize=off spellcheck=false placeholder="输入英文单词"><p><button class=gold>确认答案 ↵</button></p></form>':options.map((a,i)=>'<button onclick="check(options['+i+']==q,this)"><b>'+'ABCD'[i]+'</b>'+a[1-mode]+'</button>').join('')
 $('foot').innerHTML=(mode?'':'<button onclick="speakWord()">🔊 听发音</button>')+'<span>本轮答对 '+score+' 题</span>'
-if(mode==2)$('answers').querySelector('input').focus()}
+if(mode==2&&!p.open)$('answers').querySelector('input').focus()}
 function speakWord(){if(!window.speechSynthesis){$('note').textContent='当前浏览器不支持朗读';return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(q[0]);u.lang='en-US';u.rate=.85;u.onerror=e=>{if(e.error!='interrupted')$('note').textContent='朗读需要浏览器支持英文语音'};speechSynthesis.speak(u)}
 function modal(html){p.innerHTML=html;if(!p.open)p.showModal();p.scrollTop=0}
 function check(ok,el){
@@ -172,12 +270,51 @@ if(ok){score++;state.run++;if(reviewing)state.bad=state.bad.filter(x=>x!=q[0])}
 else{state.run=0;if(!state.bad.includes(q[0]))state.bad.push(q[0])}
 $('foot').innerHTML='<span>'+(ok?'✅ 答对了':'❌ 已记入错词本')+'<br>'+q[0]+' · '+q[1]+'</span><button class=gold onclick="advance()">'+(n+1==deck.length?'查看成绩':'下一题')+' →</button>'
 if(ok&&[5,10,20].includes((state.run-1)%20+1))reward(pick((state.run-1)%20+1))
-save();stats()}
+logAnswer(ok);save();stats()}
 function advance(){if(!locked)return;if(++n<deck.length)ask();else{n--;modal('<h2>本轮答对 '+score+' / '+deck.length+' 题</h2><p>累计获得 '+state.total+' 张卡片，连对进度保留到下一轮。</p>'+ (state.bad.length?'<button onclick="start(true)">复习错词</button> ':'')+'<button class=gold onclick="start()">再来一轮</button>')}}
-function mistakes(){modal('<h2>错词本</h2>'+(state.bad.length?'<p>复习答对后自动移出</p><button class=gold onclick="start(true)">开始复习</button>'+state.bad.map(x=>'<p>'+x+'　'+words.find(a=>a[0]==x)[1]+'</p>').join(''):'<p>目前没有错词</p>')+'<button onclick="p.close()">返回</button>')}
+function day(d=new Date()){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function logAnswer(ok){
+ const now=new Date(),date=day(now),w=q[0]
+ let entry=state.days[date]??={total:0,right:0,review:0}
+ entry.total++;entry.right+=Number(ok);entry.review+=Number(reviewing)
+ state.best=Math.max(state.best,state.run)
+ if(!ok)state.errors[w]={times:(Number(state.errors[w]?.times)||0)+1,date}
+ state.recent.unshift({date,time:now.toTimeString().slice(0,5),word:w,ok,reviewing,grade:grade.value,mode:m.value})
+ state.recent.length=Math.min(200,state.recent.length)
+ state.prefs=[grade.selectedIndex,t.selectedIndex,levelBox.selectedIndex,m.selectedIndex]
+ state.next=n+1<deck.length?{ids:deck.map(a=>a[0]),index:n+1,score,reviewing}:null
+}
+function totals(){
+ let total=0,right=0
+ for(let x of Object.values(state.days)){total+=Number(x.total);right+=Number(x.right)}
+ return {total,right,rate:total?Math.round(right*100/total)+'%':'—'}
+}
+function dashboard(){
+ $('userBtn').textContent=active?'👤 '+active:'登录 / 注册'
+ const info=totals(),last=state.recent[0]
+ $('summaryText').textContent=(active||'游客')+' · 今天 '+(state.days[day()]?.total||0)+' 题 · 累计 '+info.total+' 题 · 正确率 '+info.rate
+ $('lastText').textContent=last?'最近 '+last.date.slice(5)+' '+last.time+'　'+last.word+(last.ok?' ✓':' ✗')+'　待复习 '+state.bad.length+' 词':'待复习 '+state.bad.length+' 词 · 答题后自动保存'
+}
+function records(){
+ const info=totals()
+ const rows=Object.entries(state.days).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,x])=>'<tr><td>'+esc(d)+'</td><td>'+Number(x.right)+' / '+Number(x.total)+'</td><td>'+Math.round(100*x.right/x.total)+'%</td><td>'+Number(x.review)+'</td></tr>').join('')
+ const recent=state.recent.map(x=>'<div class=logrow><strong>'+ (x.ok?'✓ ':'✗ ')+esc(x.word)+'</strong> '+esc(dict.get(x.word)?.[1]||'')+'<br><small>'+esc(x.date)+' '+esc(x.time)+' · '+esc(x.reviewing?'复习':x.grade)+' · '+esc(x.mode)+'</small></div>').join('')
+ modal('<div class=row><strong>'+esc(active||'游客')+' · 学习记录</strong><button onclick="p.close()">返回</button></div><p>累计答对 '+info.right+' / '+info.total+' 题 · 最长连对 '+state.best+' 题</p><button class=gold onclick="mistakes()">错词本 · '+state.bad.length+' 词</button>'+(rows?'<table><tr><th>日期</th><th>答对 / 总题</th><th>正确率</th><th>复习题</th></tr>'+rows+'</table><h3>最近 '+state.recent.length+' 题</h3>'+recent:'<p>从新版首次答题开始统计。</p>'))
+}
+function resume(){
+ const prefs=state.prefs||[2,0,2,0]
+ ;[grade,t,levelBox,m].forEach((box,i)=>box.selectedIndex=box.options[prefs[i]]?Number(prefs[i]):0)
+ if(!state.prefs&&state.grade&&[...grade.options].some(o=>o.value===state.grade))grade.value=state.grade
+ showSound();start(false,true)
+}
+function mistakes(){
+ const list=state.bad.slice().sort((a,b)=>(state.errors[b]?.times||0)-(state.errors[a]?.times||0))
+ modal('<div class=row><strong>待复习 · '+list.length+' 词</strong><button onclick="p.close()">返回</button></div>'+(list.length?'<p>按出错次数排列，复习答对后移出。</p><button class=gold onclick="start(true)">开始复习</button>'+list.map(w=>{let e=state.errors[w];return '<div class=logrow><strong>'+esc(w)+'</strong>　'+esc(dict.get(w)[1])+'<br><small>'+(e?'累计错 '+Number(e.times)+' 次 · 最近 '+esc(e.date):'旧版错词')+'</small></div>'}).join(''):'<p>目前没有错词</p>'))
+}
+
 function collection(filter=-1){
 let ids=names.map((_,i)=>i).filter(i=>filter<0||rarity(i)==filter)
 modal('<div class=row><strong>图鉴 · 已收集 '+ids.filter(copies).length+' / '+ids.length+' 种</strong><button onclick="p.close()">返回</button></div><div class="row filters">'+['全部',...tiers].map((x,j)=>'<button class="'+(filter==j-1?'gold':'')+'" onclick="collection('+(j-1)+')">'+x+'</button>').join('')+'</div><div id=cards>'+ids.map(i=>copies(i)?'<div>'+card(i)+' × '+copies(i)+'</div>':'<p>🔒 '+tiers[rarity(i)]+' '+String(i+1).padStart(3,'0')+'</p>').join('')+'</div><p><button onclick="p.close()">返回</button></p>')}
 document.onkeydown=e=>{if(p.open||e.repeat||e.target.tagName=='SELECT')return;if(locked&&e.key=='Enter'){e.preventDefault();advance()}else if(!locked&&mode!=2&&/^[abcd]$/i.test(e.key))$('answers').children['abcd'.indexOf(e.key.toLowerCase())].click()}
-start()
+resume();if(accounts().length)account()
 </script></html>
