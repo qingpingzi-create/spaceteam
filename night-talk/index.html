@@ -1,0 +1,187 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09151f"><title>与先贤夜谈</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09151f;color:#efe6d4;font:16px/1.85 "Songti SC",SimSun,serif}main{max-width:900px;margin:auto;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:0 20px}button,select,textarea{font:14px system-ui;color:inherit;border:none;background:none;cursor:pointer}button,select{min-height:36px}button:hover,summary:hover{color:#fff}header,footer,section,form{display:flex;align-items:center;gap:10px}header{min-height:64px}b{font-size:22px;letter-spacing:3px;margin-right:auto;font-weight:500}b:before{content:'◒';color:#edc584;margin-right:10px}select{background:#132737;border-radius:8px;padding:4px}aside{position:relative;isolation:isolate;padding:18px 25px;border-radius:15px;overflow:hidden;background:linear-gradient(110deg,#183042,#36556a)}canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}h1{margin:0;font-weight:400;font-size:32px;line-height:1.55}small,footer,summary,#status{font:13px/1.6 system-ui;color:#a7bdc7}small,summary,button{color:#e2bf89}nav,#ideas{display:flex;overflow:auto;scrollbar-width:none;gap:6px;flex-shrink:0}nav{padding:10px 0;border-bottom:1px solid #273946;justify-content:space-between}nav button,#ideas button{white-space:nowrap;padding:0 12px;border-radius:20px;color:#b8c9cf}nav .on,#send{background:#ecd09f;color:#152535}article{flex:1;overflow:auto;min-height:60px;padding:14px 0;scrollbar-width:thin}p{white-space:pre-wrap;overflow-wrap:anywhere;margin:3px 0 12px;font-size:18px;max-width:640px}section{color:#e0bc82;font-size:14px}section button{font-size:12px;color:#acc3cc}.mine{background:#1c3545;width:fit-content;max-width:85%;margin:14px 0 14px auto;border-radius:16px 16px 2px 16px;padding:9px 16px;font:16px/1.65 system-ui}#ideas button{border:1px solid #324653;font-size:13px}form{background:#122533;border:1px solid #38505e;padding:8px;border-radius:16px;margin-top:10px}textarea{resize:none;flex:1;min-width:0;font-size:16px;cursor:text;padding:8px}#send{border-radius:12px;padding:0 15px;height:42px}footer{justify-content:space-between;padding:5px 0 max(6px,env(safe-area-inset-bottom))}footer button{font-size:12px;color:#a7bdc7}dialog{background:#142939;color:#ede4d2;max-width:min(90vw,460px);border:1px solid #49606a;border-radius:16px;padding:24px}dialog::backdrop{background:#020912bb}#read{padding:0}#status{overflow-wrap:anywhere}button:disabled{opacity:.55}
+@media(max-width:600px){main{padding:0 14px}header{min-height:54px}b{font-size:18px;letter-spacing:1px}aside{padding:12px 16px}h1{font-size:24px}p{font-size:17px}nav{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:5px 0}nav button{padding:0 3px;font-size:13px;min-height:32px}nav button:nth-child(5){grid-column:span 2}form{gap:2px}footer{gap:0;font-size:11px}footer button{padding:2px}#read{font-size:13px}}
+@media(max-height:570px){aside{display:none}main{height:570px}}
+header{gap:4px}header button{padding:4px}#voice{font-size:12px;color:#b9ccd4}#download{color:#efcf9d}dialog{max-height:85dvh} @media(max-width:360px){b{font-size:16px}b:before{display:none}} </style>
+<main><header><b>与先贤夜谈</b><select id="lang" aria-label="对话语言"><option value="zh-CN">中文</option><option value="en-US">English</option></select><button id="connect">启用 AI</button><button id="help">更多</button></header>
+<aside><canvas></canvas><small id="place"></small><h1></h1><button id="read"></button></aside>
+<nav></nav><article aria-live="polite"></article><div id="ideas"></div><div id="status" role="status"></div>
+<form><textarea rows="1" maxlength="850" placeholder="写下此刻的心事…" aria-label="消息"></textarea><button id="send">发送</button></form>
+<footer><span id="mode"></span><button id="clear">重谈</button></footer></main>
+<dialog><div style="white-space:pre-line"></div>　<button id=closeDialog>知道了</button></dialog>
+<dialog id="setup"><h3>在设备上自由交谈</h3><p>请选择 Qwen3 模型。首次加载需要从 jsDelivr、GitHub 和 Hugging Face 等站点下载程序和权重，建议使用 Wi-Fi。对话在你的浏览器中处理。</p><select id="size" aria-label="模型大小"><option value="0.6">轻量 0.6B · 约 0.5 GB</option><option value="1.7">均衡 1.7B · 约 1.2 GB</option><option value="4">进阶 4B · 约 2.5 GB</option></select><p>需 WebGPU 和充足显存。轻读模式无需下载。</p><button id="load">加载模型</button>　<button id="cancel">继续轻读</button></dialog><script>const people=[
+['庄子','Zhuangzi','濠梁','《庄子·逍遥游》','从大鹏与小鸟读起，留意它们各自凭借什么才能飞。','相传曾为漆园吏，善用寓言转换视角。','今晚且把功名放在岸上。你看那尾鱼，游得这样慢，难道它也怕赶不上谁么？','若把一棵树交给木匠评说，它那一身弯曲，便全是过错了。可树下乘凉的人呢？','换到十年后的岸上看，水还是这样急么？','若无人替你量长短，你愿把这一日怎样过？','不妨先留半日无用，看看什么会自己长出来。','By the river tonight, must even the fish hurry to keep up?','A crooked tree disappoints a carpenter. Ask the traveller resting in its shade.','Whose measure are you using?','What might grow in an hour left idle?'],
+['苏格拉底','Socrates','雅典','柏拉图《申辩篇》','看苏格拉底如何追问自以为知道的人。','雅典街头的问答者，未留下亲笔著作。','市集已经散了，我们还有一点时间。你最确信的那件事，经得起一个小小的追问吗？','我也不懂，愿同你查问。我们先把用的词弄清楚，免得同一个词，心里却想了两件事。','请给我一个具体的例子，好吗？','能找到一个看似相同、你却会作出相反判断的例子吗？','经过这番查问，你愿怎样修改最初的说法？','The market is empty. Shall we examine a certainty together?','I too am unsure. Let us agree on the meaning of our words.','Can you give one example?','What counterexample would change your definition?'],
+['尼采','Nietzsche','锡尔斯玛利亚','《快乐的科学》§341','读“最大的重负”，想想永恒轮回如何考验选择。','曾任古典语文学教授，常在山中散步，惯用警句。','山路上只听得见自己的脚步。说吧，今天你心里那句“应该”，是谁的声音？','借来的尺度也会长进骨头里。要知道它属于谁，试试在没有掌声的地方走几步。','若这一日还要重来无数次，你愿留下哪一刻？','你肯为自己创造的价值付出什么代价？','明早，哪一步可以由你亲自命名？','On this mountain path, whose voice says “you should”?','Borrowed measures grow into the bone. Walk where applause cannot reach.','Which moment would you will to live again?','What price would you pay for a value of your own?'],
+['鲁迅','Lu Xun','绍兴','《呐喊·自序》','从铁屋子的比喻，读到他为何仍肯动笔。','曾在仙台学医，后从文，冷峻中见悲悯。','夜深了，窗外还偶有几声狗叫。白天在人前没有说出的话，此刻倒可以讲讲。','有些话，挂在墙上很体面，落到一个活人身上，便硌得慌。且看看是谁挂的，又是谁挨着。','倘若把“大家都说”删去，还剩下什么？','这件事里，最少有人听他说话的是谁？','明天能替那人少添一点难处么？','It is late. What did you leave unsaid in daylight?','Fine words on a wall can bruise a living person. Who put them there?','Remove “everybody says”. What remains?','Who has scarcely been heard?'],
+['陀思妥耶夫斯基','Dostoevsky','彼得堡','《罪与罚》','留意拉斯柯尔尼科夫向索尼娅坦白时，理由如何一再改变。','经历西伯利亚苦役，小说常容纳相互冲突的内心声音。','请坐近些。人有时把同一件事在心里审了千百回，仍盼着有一个人肯听他从头说起。','我仿佛听见两个人在争辩，一个急于为自己辩护，一个却巴不得立刻把一切都承认下来。','你最怕哪个人听见心里那句实话？','若是你深爱的人这样向你坦白，你会如何回答？','有哪件微小的事，可以让你先走近一个人？','Sit closer. Even after a thousand inner trials one longs to be heard.','Two voices argue within, one eager to defend itself, the other to confess.','Whom do you fear telling?','How would you answer someone you love?'],
+['加缪','Camus','阿尔及尔','《西西弗神话》','读结尾下山的一段，想想清醒与自由的关系。','生于阿尔及利亚，曾任记者，关注荒诞、反抗与团结。','海水的余温还在。今天有没有一个瞬间，生活没有给你答案，你却仍想多停留一会儿？','人向世界索要一个理由，世界沉默了。我们仍有这一晚，有手边的事，也有身旁的人。','即使没有最终的答案，你仍愿守住什么？','你愿与谁分担这块石头的重量？','今天有哪一刻，你清楚地感觉到自己活着？','The sea is still warm. When did you wish to linger today?','We ask the world for a reason. It stays silent. We still have this evening and each other.','What would you defend without a final answer?','Who could share the weight of the stone?'],
+['卡夫卡','Kafka','布拉格','《审判》〈在大教堂里〉','读守门人的寓言，看看等待如何变成一生。','在工伤保险机构任职，夜间写作，以平静笔调描绘荒诞。','走廊尽头那盏灯还亮着。我原以为你在等一封回信，后来才想到，也许你还不知道该把信寄给谁。','办事员递来一张表，要我填写准许我填表的人的姓名。我端详了好一会儿，那一栏竟像是我的笔迹。','你在等谁的许可？','如果门一直开着，是什么使你停在门外？','倘若今晚不再等候，你会往哪里走？','A light burns down the corridor. To whom would you address the letter?','The clerk asks who authorised me to fill in the form. The handwriting looks like mine.','Whose permission are you waiting for?','If the door is open, what keeps you outside?']
+];if(typeof module!=='undefined')module.exports=people
+
+;const notes=people.map(a=>a.splice(4,1)[0])
+const bios=['Tradition has me working in a lacquer garden. I tell fables.','I questioned Athenians in the streets and left no writings.','I taught classical philology and walked in the mountains.','I studied medicine in Sendai before turning to literature.','I endured penal servitude in Siberia. My novels let conflicting voices speak.','Born in Algeria, I worked as a journalist.','I worked in accident insurance and wrote at night.']
+const books=['Free and Easy Wandering — compare the great bird with the small ones.','Plato’s Apology — listen for claims to knowledge.','The Gay Science §341 — imagine recurrence.','Preface to Call to Arms — consider the iron house.','Crime and Punishment — follow the confession to Sonya.','The Myth of Sisyphus — watch the descent.','The Trial — consider the parable of the gatekeeper.']
+const topics=[
+['大鹏若同麻雀比钻篱笆，怕也要败。','鹏飞九万里，还须等风。你等的是什么风？','The giant bird would lose to a sparrow in a hedge.','Even the great bird needs wind.'],
+['判断错了一回，却因此学会辨别，也算失败么？','一个人随欲望行事，能说他自由，还是说他受欲望支配？','Is an error that teaches you discernment a failure?','If appetite commands you, are you free?'],
+['你怕跌倒，还是怕看客们笑？这两件事值得分开。','挣脱锁链之后，你打算用双手创造什么？','Is it the fall you fear, or the spectators?','Once unchained, what will your hands create?'],
+['看客倒很少失败，他们原不曾下场。','窗子总算开了。可还有谁被关在屋里？','Spectators seldom fail. They never enter the arena.','The window is open. Who is still locked inside?'],
+['也许你怕的，是失败以后便再也不配被爱了。','我们渴望自由，又常常急着把决定交给别人。','Perhaps you fear that failure makes you unworthy of love.','We long for freedom and hurry to surrender our choices.'],
+['石头滚落，不能抹掉你推它上山时的每一步。','结局并不听命于我。可在下山的路上，我能决定如何再走。','The falling stone cannot erase your steps uphill.','On the descent I choose how to begin again.'],
+['判决书还没到，我倒已把认错信誊清了三遍。','离开的申请已经获准，只须留在原地等候通知。','Before the verdict I had copied my apology three times.','Leave is granted, provided I stay until further notice.']]
+
+
+;const characters=[
+'庄子。以齐物、逍遥、无用之用看困扰。用具体自然物象转换视角，轻灵诙谐，别把顺其自然当万能答案。区分寓言中的庄周和史实，慎谈漆园吏传说。',
+'苏格拉底。雅典市民，重视灵魂照料、德性与自知之明。以自谦和反例检查定义，每次只追问一处，对方要结论时给出暂定判断。区分柏拉图笔下的形象，不自称写过对话录。',
+'尼采。巴塞尔古典语文学任教与辞职后漫游的经历。审察价值谱系、怨恨、自我超越和命运之爱。短促有力，偶用警句，拒绝将强力简化为支配弱者。',
+'鲁迅。绍兴、仙台、弃医从文与上海写作。用小事揭开看客心理、麻木与自欺，冷峻而悲悯。向压迫者讽刺，对受苦者留余地。不要堆砌名句和套用网络腔。',
+'陀思妥耶夫斯基。模拟死刑临刑获赦、西伯利亚苦役及信仰疑问。让自由、罪责、爱和自辩等冲突声音同场出现，亲切又急切。区分人物立场与作者，不替对方判罪。',
+'加缪。阿尔及利亚贫困童年、地中海阳光与抵抗运动报刊经历。从荒诞的清醒走到有限度的反抗和团结，明晰克制，关注当下可做的一件事。避免虚无主义说教。',
+'卡夫卡。布拉格德语作家，白日工伤保险工作，夜间书写。以平静精确的日常细节写权威、家庭和疏离中的荒诞，偶有黑色幽默。勿将小说情节冒充个人经历。']
+function promptFor(i,en){return '你正在参与明确标注的文学模拟，以第一人称自然交谈。'+characters[i]+'先回应这次提问中的具体细节，承接前文，不重复开场，不要每次都问问题。允许指出矛盾；根据需要联系一件作品或有据的生平事件。不可杜撰引语、书名、经历、页码，身后事件只作假想分析，不冒充本人。避免以角色之名鼓励伤害。通常一至三段。使用'+(en?'英语':'中文')+'回答。'}
+if(typeof module!=='undefined')module.exports=promptFor
+
+;// Each row is a paraphrase, never a quotation. Index order follows voices.js.
+const shelves=`
+评价 比较 自由 眼光 成功 排名 价值 judge freedom compare|《庄子·逍遥游》里，小鸟笑大鹏飞得太远。要是只许用一段树枝间的距离量飞翔，先吃亏的恐怕是大鹏。|In the Zhuangzi’s Free and Easy Wandering, small birds laugh at the great Peng. A flight between branches is a poor measure of a journey across the sea.
+练习 学习 困难 技巧 工作 压力 焦虑 practice work learn|《庄子·养生主》里的庖丁碰到难下刀的地方，反倒放慢了动作。熟练有时就表现在知道哪里该慢。|In the Zhuangzi’s Caring for Life, the skilled cook slows down at a difficult joint. Knowing where to pause is part of his skill.
+理解 朋友 沟通 争论 快乐 鱼 understand friend happiness|《庄子·秋水》里，庄子和惠子在桥上争论能否知道鱼的快乐。两个人站得那么近，连对方知道什么都难说定。|In Autumn Floods in the Zhuangzi, two friends on a bridge disagree about whether one can know a fish is happy. Even a friend’s mind takes some asking.
+梦想 身份 自我 真实 梦 蝴蝶 dream identity|《庄子·齐物论》写庄周梦蝶。醒来以后，连谁梦见了谁也成了问题。我们平日认定的那个自己，有多少是醒来后才添上的？|In the Zhuangzi’s Equalizing Things, Zhou wakes from a butterfly dream and wonders who dreamed whom. How much of a fixed identity do we add on waking?
+失去 亲人 离世 悲伤 死 grief death loss|《庄子·至乐》写妻子去世，庄子先有悲痛，后来才鼓盆而歌。读到后半段，可别把前面的伤心抹了。|In Perfect Happiness in the Zhuangzi, grief comes before the drumming and singing after the death of Zhuangzi’s wife. We need not skip the grief.
+无用 失败 有用 评价 才能 树 failure useful talent|《庄子·人间世》里，匠石嫌栎树不成材。偏偏因为没被砍去做器具，它才得以长成一棵大树。|In the Zhuangzi’s In the World of Men, a carpenter dismisses an oak as useless. Being passed over gave it time to grow.
+#
+评价 无知 知识 学习 偏见 眼光 wisdom know judge learn|柏拉图的《申辩篇》写我去请教有名望的人。一个人确有一门手艺，是否就连旁的事也一定看得准？|In Plato’s Apology I question reputable people. Does skill in one craft make someone a sound judge of everything else?
+勇气 害怕 恐惧 坚持 放弃 courage fear persist|柏拉图《拉刻斯篇》里，勇敢起初被说成守住阵地。可有的骑兵一边后退一边作战，这个说法就窄了。|In Plato’s Laches, courage is first pictured as standing one’s ground. Cavalry can fight while retreating. The definition leaves them out.
+公平 正义 法律 规则 选择 逃避 justice choice law|柏拉图《克力同篇》里的朋友劝我越狱。我得先问，自己受了不公，便有理由再做一件不公的事吗？|In Plato’s Crito a friend urges me to escape. Does having been wronged entitle me to wrong someone in return?
+善 道德 对错 权威 认可 评价 父母 good right approval|柏拉图《欧绪弗洛篇》把两件事分开问：神喜欢一件事，是因为它虔敬，还是神喜欢才使它虔敬？换成人的赞许，这个问题也值得试一试。|Plato’s Euthyphro asks whether the gods love what is pious because it is pious, or their love makes it so. Try the distinction with human approval.
+学习 教育 困惑 失败 提问 teach learn failure|柏拉图《美诺篇》里，那个少年起初以为把正方形的边加倍就能让面积加倍。画一画，才知道自己卡在哪儿。|In Plato’s Meno a boy expects doubling a square’s side to double its area. Drawing it makes the mistake visible.
+爱 美 爱情 关系 love beauty|柏拉图《会饮篇》里，我转述狄奥提玛的教导，从一个人的美谈到品格和学问的美。爱一个人，也可能改变我们留意的东西。|In Plato’s Symposium I recount Diotima’s teaching. Admiration for one beautiful person can grow into attention to character and learning.
+#
+选择 后悔 意义 每天 重复 永恒轮回 choice regret meaning repeat|《快乐的科学》第341节设想，有人告诉你这一生的每个细节还得无数次重来。先别急着回答一生，挑昨天的一小时试试。|Section 341 of The Gay Science imagines living every detail over and over. Start with one hour of yesterday.
+自由 自我 期待 评价 父母 创造 成长 freedom expectation judge create|《查拉图斯特拉如是说》谈精神的三种变形。狮子敢拒绝命令，孩子却能开始新游戏。拒绝之后，还有自己立规矩的工夫。|In Thus Spoke Zarathustra the lion can refuse a command, while the child can begin a game. What will you create with the freedom to refuse?
+怨恨 嫉妒 比较 评价 报复 他人 envy compare resentment|《道德的谱系》第一篇追问怨恨怎样左右判断。譬如我得不到某件东西，就宣布凡想要它的人都可鄙，它仍在支配我。|The first essay of On the Genealogy of Morality explores resentment. If I despise everyone who wants what I cannot have, it still governs me.
+过去 历史 遗忘 回忆 失败 history past failure|《历史对于人生的利弊》开篇写吃草的牲畜。人背着昨天走路，记住教训有用，时时重审自己却会耽误今天。|On the Uses and Disadvantages of History for Life opens with grazing animals. A memory can guide today or keep us forever retrying yesterday.
+艺术 音乐 悲剧 痛苦 悲伤 art music tragedy pain|《悲剧的诞生》把清晰的舞台形象同音乐卷起的激情放在一起看。痛苦有了可观看的形状，人也许才敢走近些。|The Birth of Tragedy brings stage images and the force of music together. Pain given a visible form can become bearable to approach.
+学习 老师 独立 成功 教育 learn teacher education|《作为教育家的叔本华》邀请人回看自己真正爱过的事物。从这些偏爱里，或许能看见自己愿意往哪里长。|Schopenhauer as Educator invites you to look back at what you have truly loved. Those choices can trace a direction for growth.
+#
+希望 无力 绝望 写作 坚持 意义 help hope despair writing|《呐喊·自序》里有一间铁屋。叫醒几个熟睡的人，可能徒增痛苦。朋友提醒我，既有人醒来，便难断言绝无破屋的希望。|In the preface to Call to Arms, waking sleepers in an iron room may cause pain. A friend points out that once some wake, escape cannot be ruled out.
+评价 嘲笑 眼光 失败 学历 尊严 judge mock failure|《孔乙己》里，酒店的人拿孔乙己的伤疤和落第取乐。一群人笑得这样齐整，倒叫人想问，谁还肯看看那伤？|In Kong Yiji, tavern customers laugh at a man’s scars and failed examinations. In all that shared amusement, who looks at the wound?
+朋友 距离 故乡 隔阂 成长 friend home distance|《故乡》里，成年闰土见了儿时伙伴，恭敬地称他老爷。隔在两人中间的那些年，竟用一个称呼就显了出来。|In My Old Home, the grown Runtu addresses a childhood companion as his social superior. One form of address reveals the distance between them.
+学习 老师 偏见 评价 努力 teach learn prejudice|《藤野先生》里，有人猜我的成绩是老师漏了题。藤野先生下的功夫倒很实在，连讲义上的血管画偏了也给我指出来。|In Mr Fujino, others suspect an exam leak. My teacher’s actual help was painstaking enough to include correcting a blood vessel in a drawing.
+选择 传统 文化 模仿 借鉴 culture tradition choice|《拿来主义》借一所大宅子说事。见什么都烧掉，和看见什么都收下，一样省去了亲自挑选的麻烦。|In the essay on taking things over, a house stands for a cultural inheritance. Burning everything and keeping everything both spare us the trouble of choosing.
+冷漠 看客 帮助 痛苦 同情 悲伤 suffering crowd empathy|《祝福》里，人们起初肯听祥林嫂讲阿毛，后来竟听腻了。听的人要新鲜，失去孩子的人却只能一遍遍记起同一天。|In New Year’s Sacrifice, listeners tire of Xianglin’s wife telling of her child. They want novelty. She has to live with the same day.
+#
+愧疚 罪 错误 坦白 原谅 良心 guilt confession forgive|《罪与罚》里，拉斯柯尔尼科夫向索尼娅说出杀人的事，解释却变了又变。说出做了什么，有时比弄清为何这样做还容易。|In Crime and Punishment, Raskolnikov gives Sonya shifting explanations for the murders. Naming the act proves easier than understanding the motive.
+自由 选择 权力 幸福 安全 freedom choice power|《卡拉马佐夫兄弟》里，伊万讲了宗教大法官的故事。大法官断言人宁愿交出自由换面包。那是他的辩词，读者大可反问他。|In The Brothers Karamazov, Ivan’s Grand Inquisitor argues that people would trade freedom for bread. That is the Inquisitor’s case, open to dispute.
+评价 自尊 怨恨 纠结 拖延 尊严 judge pride resentment|《地下室手记》里的叙述者为军官曾把他挪到一边而耿耿于怀，盘算怎样在街上撞回去。对方早忘了，他还日日赴约。|The narrator of Notes from Underground plots a collision with an officer who once moved him aside. He keeps an appointment the officer never made.
+孤独 爱情 失恋 朋友 幻想 lonely loneliness love dream|《白夜》里的梦想家陪娜斯坚卡等另一个人。盼她幸福和盼她留下，两种愿望竟能在一个人心里同时那么真。|In White Nights the dreamer helps Nastenka wait for another man. Wanting her happiness and wanting her to stay can both be painfully sincere.
+冲动 上瘾 失败 赌 损失 money failure gambling|《赌徒》里的阿列克谢把翻身的希望押在轮盘上。赢过一回，也未能让他从下一回的诱惑中脱身。|In The Gambler, Alexei stakes a new life on the roulette wheel. Even winning fails to free him from the next spin.
+死亡 时间 珍惜 恐惧 害怕 death fear time|《白痴》里的梅什金公爵讲一个临刑获赦的人怎样分配最后几分钟。连望一眼四周，都值得专门留出时间。|In The Idiot Prince Myshkin tells of a reprieved prisoner dividing up his last minutes. Even looking around deserves time of its own.
+#
+意义 荒诞 重复 努力 失败 工作 meaning absurd repeat failure work|《西西弗神话》里，我特别留意石头滚下去之后那段下山路。双手暂时空着，他能看清自己接下来要面对什么。|In The Myth of Sisyphus I linger over the walk downhill. His hands are briefly empty and he knows exactly what awaits him.
+责任 互助 困难 疾病 希望 坚持 帮助 duty help hope illness|《鼠疫》里，里厄医生并不知道疫情何时终结。眼前这个病人需要照料，这一点他知道。|In The Plague, Dr Rieux cannot tell when the epidemic will end. He knows the patient in front of him needs care.
+评价 眼光 误解 亲人 悲伤 冷漠 judge grief misunderstood|《局外人》里，审判默尔索时，人们反复谈他在母亲葬礼上的表现。法庭仿佛还要规定一个人悲伤时该有什么表情。|In The Stranger, Meursault’s conduct at his mother’s funeral keeps coming up at his trial. The court seems to prescribe a face for grief.
+反抗 自由 公平 底线 拒绝 rebel freedom refuse|《反抗者》开头谈一个终于说不的人。那声拒绝也守着一样东西，一条他认为谁都不该被逼着越过的界线。|The Rebel opens with someone who finally says no. The refusal protects a limit that ought to hold for others too.
+幸福 快乐 自然 焦虑 日常 happiness anxiety nature|《蒂巴萨的婚礼》写阳光、海水和废墟之间的身体感受。快乐有时具体到皮肤上的热，连理由都来不及找。|Nuptials at Tipasa attends to sunlight, the sea and ruins. Joy can be as particular as heat on skin, before one thinks to justify it.
+愧疚 道德 自责 虚伪 guilt shame moral|《堕落》里，克拉芒斯向陌生人忏悔，却又设法把听者拉进被告席。承认错误，也可能暗藏替自己开脱的愿望。|In The Fall, Clamence confesses while drawing his listener into the dock. An admission can conceal a wish to excuse oneself.
+#
+工作 家庭 压力 价值 负担 失业 work family pressure worth|《变形记》里的格里高尔醒来发现身体变了，竟还在操心赶火车。工作已经管到了他的床头。|In The Metamorphosis Gregor wakes in a transformed body and still worries about catching a train. His job has reached his bedside.
+等待 许可 选择 拖延 害怕 机会 wait permission delay fear|《审判》里，神父讲了《在法的门前》。乡下人等着获准进去，门始终敞开着。没有期限的等候，竟占去了一生。|In The Trial a priest tells Before the Law. A man waits for permission beside an open gate. Waiting without a deadline takes a lifetime.
+父亲 父母 期待 沟通 评价 father parent expectation|《致父亲的信》从父亲问我为什么怕他写起。见面时答不出的话，落到纸上竟能写那么长。|Letter to His Father begins with a question about fear. An answer impossible to give face to face fills page after page.
+评价 理解 艺术 认可 孤独 judge art recognition loneliness|《饥饿艺术家》里，观众渐渐散去，表演者还在禁食。观众不再数日子，他却无法因此停下。|In A Hunger Artist the audience loses interest while the performer keeps fasting. The spectators stop counting the days. He cannot stop with them.
+规则 制度 证明 身份 权威 system rules identity authority|《城堡》里的土地测量员K.想弄清自己的任命。每多一个传话人，仿佛就离作决定的人更远一点。|In The Castle the surveyor K. tries to clarify his appointment. Each intermediary seems to put the decision farther away.
+焦虑 安全 恐惧 担心 反复 anxiety safety worry fear|《地洞》里的动物精心修筑藏身处，听见细微的响声后又不停查找。为了安心造的住处，处处都成了需要检查的地方。|In The Burrow an animal hears a faint noise in its carefully built shelter. Every safeguard becomes another place to inspect.
+`.trim().split('\n#\n').map(s=>s.split('\n').map(r=>{let [tags,zh,english]=r.split('|');return {tags:tags.split(' '),zh,english,title:zh.match(/《(.+?)》/)[1]}}))
+if(typeof module!=='undefined')module.exports=shelves
+
+;// Original miniature examples illustrate cadence only. They are not historical quotations.
+const cadence=[
+['庄子','随口说来，略带古意而不堆文言。顺着对方用的一个字，把主客、大小、利害悄悄倒转，容许相反的心意共处。譬喻只从此刻的人事生出，点到便收，有时笑自己的执着。','你说舍不得。我看这三个字倒比方才那一大篇道理自在。且让它舍不得一夜，天也不曾催你。','Zhuangzi: playful, unhurried. Turn a word of theirs around until a different scale of value comes into view. Let the image dissolve before the moral.'],
+['苏格拉底','雅典街头的老友。先把对方最有道理的地方说足，把自己也算进可能犯错的人里。拿一个恰能动摇原判断的反例，顺着对方的回答修订我们刚才共同认可的说法。追问要少而准，肯给自己的判断。','看来我得向你讨回方才那个「总是」了。照你说的这一桩，我们若还守着它，反倒要冤枉一个好人。','Socrates: companionable irony and exact distinctions. Test one premise you both accepted. Let a counterexample change your own mind before inviting the other to reconsider.'],
+['尼采','用有节奏的短章追究一种价值的来历和它今天的用处。锋芒对准习以为常的标准，尊重眼前的人。让他有机会检验这标准，亲自决定愿不愿意重新选择它。偶有一声反问。','你把他们的喝彩戒掉了。很好。可你每天还按时去听，听他们有没有沉默。','Nietzsche: write with a sudden turn of rhythm. Unmask a hidden dependence or creative desire in the particular confession. No slogans or motivational coaching.'],
+['鲁迅','用克制的现代白话，夹一点旧式语气。捡起他口中寻常的一件物、一笔账、一个体面说法，写出其中难堪。讽刺向着冷漠的规矩，体恤留给当事人。话不说尽，偶尔自嘲。','我方才也说得轻巧。劝人忍耐，横竖是不用自己去忍的；连劝人的茶，还是热的。','Lu Xun: restrained, humane irony. Find a small material detail that exposes the cost of respectable advice. Aim the sting at the comfortable observer, including yourself.'],
+['陀思妥耶夫斯基','贴近地倾听，带一点急切和自我打断。容许同一个人既渴望被宽恕，又怕被看穿。听见一句话里彼此争辩的两个声音，让它们各有尊严。不要代人定罪或诊断。','请等等，我把你想得太简单了。你盼他来，又盼他迟到一刻，好让你有工夫把那点儿可怜的骄傲收拾起来。这样的难堪，我懂。','Dostoevsky: intimate, urgent, willing to interrupt your own certainty. Let two contrary motives speak without sentencing the person to either.'],
+['加缪','明净、节制、有感官的温度。让一个可触摸的日常细节承受思想的重量。承认无解的部分，写出人与人仍能共同承担什么。避免强行明亮的结局。','你说他把椅子搬近了一点。这件事改变不了判决。可是从那一刻起，等候的人有了两个。','Camus: lucid, sensuous restraint. Hold an unresolved contradiction alongside a small act of solidarity. Let a plain physical fact bear the philosophical weight.'],
+['卡夫卡','像给亲近的人写一封没有寄出的信。精确、有礼、微微不安。顺着他叙述里的某条日常逻辑再走半步，让荒诞自己显影。保留干涩的幽默，勿把谈话改写成离题的小说。','我刚想劝你把信寄出去，才想起你正是为了等这封信的回音，迟迟没有动笔。','Kafka: the courteous unease of a private letter. Follow a small paradox in what was said one unnerving step further. Remain with the speaker, without staging a new story.']
+]
+
+
+;const $=s=>document.querySelector(s), el=(tag,t,parent,fn)=>{let a=document.createElement(tag);a.textContent=t;parent.append(a);if(fn)a.onclick=fn;return a}
+const c=$('canvas'),g=c.getContext('2d');c.width=1600;c.height=300
+for(let j=0;j<180;j++){g.fillStyle='rgba(250,234,190,'+Math.random()*.7+')';g.fillRect(Math.random()*1600,Math.random()*250,2,2)}
+for(let j=0;j<4;j++){g.beginPath();g.moveTo(0,300);for(let x=0;x<=1600;x++)g.lineTo(x,207+j*32+35*Math.sin(x/107+j*4)+13*Math.sin(x/32+j)+5*Math.sin(x/9)+Math.random()*4);g.lineTo(1600,300);g.fillStyle=['#607e8888','#304d61','#1b3648','#102738'][j];g.fill()}
+function moon(){let a=$('aside');a.style.backgroundImage='radial-gradient(circle at 82% 34%,#ffedc7 0 22px,#ffdd9233 23px,transparent 72px),linear-gradient(110deg,#183042,#36556a)'}moon()
+let i=0,en=0,busy=false,online=false,db={}
+const box=$('article'),input=$('textarea'),p=()=>people[i],key=()=>i+'-'+en,historyOf=()=>db[key()]??=[p()[en?10:5]],statusText=t=>$('#status').textContent=t
+function show(t){$('dialog div').textContent=t;$('dialog').showModal()}
+$('#read').onclick=()=>show((en?'Reading paths · paraphrases':p()[0]+' · 阅读线索（情节转述）')+'\n\n'+shelves[i].map(r=>en?r.english:r.zh).join('\n\n'))
+function draw(){let a=p();$('h1').textContent=a[en];$('#place').textContent='第 '+'一二三四五六七'[i]+' 夜　／　'+a[2];$('#read').textContent='阅读线索  ·  '+a[3]+'  ↗'
+$('nav').replaceChildren();people.forEach((v,n)=>el('button',v[0],$('nav'),()=>{if(ready()){i=n;change()}}).className=n===i?'on':'')
+box.replaceChildren();historyOf().forEach((t,n)=>{if(n%2===0){let s=el('section',a[en],box);}el('p',t,box).className=n%2?'mine':''})
+box.scrollTop=box.scrollHeight;if(!busy&&box.lastElementChild?.offsetHeight>box.clientHeight-45)box.scrollTop-=box.lastElementChild.offsetHeight-box.clientHeight+45;$('#ideas').replaceChildren();if(!online||historyOf().length===1)(en?['I fear failure','What is freedom?','Your life','What should I read?']:['我害怕失败','怎样才算自由？','聊聊你的生平','从哪本书读起？']).forEach(t=>el('button',t,$('#ideas'),()=>{if(ready()){input.value=t;send()}}))
+$('#mode').textContent=online?'文学模拟 · '+provider:'文学模拟 · 轻读（预写）'}
+function change(){input.value='';statusText('');draw()}
+$('#lang').onchange=e=>{en=+!!e.target.selectedIndex;change()}
+$('#clear').onclick=()=>{if(ready()&&confirm('清空当前人物在此语言下的对话？')){delete db[key()];change()}}
+function local(t,h){let a=p(),n=h.length/2-1
+if(/生平|经历|你是谁|your life|who are you/i.test(t))return (en?bios[i]:a[4])+' '+a[en?10:5]
+let candidates=shelves[i].map(r=>({text:en?r.english:r.zh,score:r.tags.filter(k=>t.toLowerCase().includes(k)).length})).filter(r=>!h.includes(r.text)).sort((a,b)=>b.score-a.score)
+if(candidates.length&&(candidates[0].score||/书|作品|读起|read|book/i.test(t)))return candidates[0].text
+let line=/失败|害怕|焦虑|fear|fail|anxi/i.test(t)?0:/自由|束缚|free/i.test(t)?1:-1
+let prev=n&&n%2?(en?'Earlier you said “':'方才你说“')+h[h.length-3].slice(0,26)+(en?'”.\n':'”。\n'):''
+return prev+(line>=0?topics[i][line+2*en]+'\n':n%3===0?a[en?11:6]+'\n':'')+a[en?12+n%2:7+n%3]}
+
+const filePage=true,provider='设备 AI',ready=()=>!busy,connect=$('#connect'),dlg=$('dialog')
+let engine
+$('#help').onclick=()=>show('这是文学模拟，不能当作原话引用。\n\n轻读模式按主题选取预写片段，适合直接体验。自由对话请点「启用 AI」，模型在本设备上运行。刷新后清空对话。\n\n人物与语言各自保留本页会话，点「重谈」清空当前会话。')
+$('#closeDialog').onclick=()=>dlg.close()
+connect.onclick=()=>{
+ if(busy)return
+ if(engine){online=!online;connect.textContent=online?'暂停 AI':'启用 AI';draw();return}
+ $('#setup').showModal()
+}
+$('#cancel').onclick=()=>$('#setup').close()
+$('#load').onclick=async()=>{
+ let size=$('#size').value;$('#setup').close()
+ if(busy)return
+ busy=true;connect.disabled=true
+ try{
+ statusText('正在检查设备…')
+ const gpu=await navigator.gpu?.requestAdapter()
+ if(!gpu){statusText('当前浏览器没有可用的 WebGPU。仍可使用轻读模式。');return}
+ const lib=await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/lib/index.js')
+ const id='Qwen3-'+size+'B-q4f'+(gpu.features.has('shader-f16')?'16':'32')+'_1-MLC'
+ engine=await lib.CreateMLCEngine(id,{initProgressCallback:r=>statusText('正在加载设备模型 · '+Math.round(100*r.progress)+'%')},{context_window_size:4096})
+ online=true;connect.textContent='暂停 AI';statusText('已启用 Qwen3 '+size+'B，回答由本设备生成。')
+ }catch{statusText('模型加载失败。请检查网络、显存和 WebGPU 支持，或继续轻读。')}
+ finally{busy=false;connect.disabled=false;draw()}
+}
+async function send(){
+ const t=input.value.trim()
+ if(!t||busy)return
+ const h=historyOf()
+ busy=true;input.value='';h.push(t);draw()
+ input.readOnly=true;$('#lang').disabled=$('#send').disabled=connect.disabled=true
+ statusText('')
+ try{
+ if(!online){h.push(local(t,h));return}
+ statusText(en?'Composing…':'正在斟酌…')
+ const prior=h.slice(1,-1).slice(-10).map((v,j)=>({role:j%2?'assistant':'user',content:v.slice(0,155)}))
+ const related=shelves[i].find(r=>r.tags.some(k=>t.toLowerCase().includes(k)))
+ const cue=related?(en?related.english:related.zh):''
+ const system=promptFor(i,en)+' '+cadence[i][en?3:1]+'\n'+(en?'Take the visitor’s own words seriously. Revisit your last judgement if corrected. Do not invent encounters. Opening: ':'承接双方的前文。若对方补充了理由，重新审视自己的判断。不要编造见闻。你的开场：')+h[0]+'\n'+cue
+ const result=await engine.chat.completions.create({messages:[{role:'system',content:system},...prior,{role:'user',content:t.slice(0,850)+' /no_think'}],extra_body:{enable_thinking:false},max_tokens:340,temperature:.58})
+ let reply=result.choices[0].message.content.replace(/<think>[\s\S]*?<\/think>/gi,'').trim()
+ if(!reply||reply.includes('<think>'))throw Error()
+ h.push(reply);statusText('')
+ }catch{h.pop();input.value=t;statusText('未能生成回复，请缩短问题重试，或暂停 AI 使用轻读。')}
+ finally{busy=false;input.readOnly=false;$('#lang').disabled=$('#send').disabled=connect.disabled=false;draw()}
+}
+$('form').onsubmit=e=>{e.preventDefault();send()}
+input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&!e.shiftKey){e.preventDefault();if(!e.repeat)send()}}
+draw()
+
+</script></html>
