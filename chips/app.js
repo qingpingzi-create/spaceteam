@@ -26,21 +26,23 @@ for(const event of ['pause','ended','timeupdate'])document.addEventListener(even
 document.addEventListener('loadedmetadata',e=>{let m=e.target;if(!m.dataset.key)return;let t=get(mediaKey(m));if(t>2&&t<m.duration-3)m.currentTime=t},true)
 function close(){all('dialog video,dialog audio').forEach(m=>m.pause());dialog.close();modal.innerHTML=''}
 $('#close').onclick=close;dialog.oncancel=close;dialog.onclick=e=>{if(e.target===dialog)close()}
-function popup(html){modal.innerHTML=html;dialog.showModal()}
+function popup(html){all('dialog video,dialog audio').forEach(m=>{remember(m);m.pause()});modal.innerHTML=html;if(!dialog.open)dialog.showModal()}
 function player(s,mode,auto=false){
- const video=mode=='video',book=mode=='book',tag=video?'video':'audio',src=s.k+'/'+(video?'film.mp4':book?'book.mp3':'voice.mp3')
- return `<${tag} data-key="${s.k+mode}" controls playsinline ${auto?'autoplay':''} preload="${auto?'metadata':'none'}" ${video?'poster="'+s.k+'/cover.jpg"':''} src="${src}"></${tag}>`
+ const video=mode=='video',book=mode=='book',tag=video?'video':'audio',src=s.k+'/'+(video?'film.mp4':book?'book.mp3?v=yunxi12b':'voice.mp3')
+ return `<${tag} data-key="${s.k+mode+(book?'b':'')}" controls playsinline ${auto?'autoplay':''} preload="${auto?'metadata':'none'}" ${video?'poster="'+s.k+'/cover.jpg"':''} src="${src}"></${tag}>`
 }
 function play(i,mode){
  const s=stories[i]
- popup(`<div class="popup ${mode}"><small>第 ${s.k} 集　·　${mode=='video'?'动画视频':mode=='book'?'全文朗读':'视频旁白'}</small><h3>${s.title}</h3>${mode=='video'?'':illustration(s)}${player(s,mode,true)}<div class="actions"><a href="#read/${i}" onclick="close()">阅读原文</a>${mode!='video'&&i<2?`<button onclick="play(${i},'${mode=='book'?'audio':'book'}')">${mode=='book'?'听短版':'听全文'}</button>`:''}${i<7?`<button onclick="play(${i+1},'${mode=='book'&&i==1?'audio':mode}')">下一集 →</button>`:''}</div></div>`)
+ popup(`<div class="popup ${mode}"><small>第 ${s.k} 集　·　${mode=='video'?'动画视频':mode=='book'?'全文朗读 · '+bookTime(i):'视频旁白'}</small><h3>${s.title}</h3>${mode=='video'?'':illustration(s)}${player(s,mode,true)}<div class="actions"><a href="#read/${i}" onclick="close()">阅读原文</a>${mode!='video'?`<button onclick="play(${i},'${mode=='book'?'audio':'book'}')">${mode=='book'?'听短版':'听全文'}</button>`:''}${i<7?`<button onclick="play(${i+1},'${mode}')">下一集 →</button>`:''}</div></div>`)
 }
 function illustration(s){return `<div class="plate p${s.i}"><b>${s.k}</b>${art(s.i)}<span>${s.year}</span></div>`}
 const progress=s=>Math.round(100*(get('read'+s.k)||0))
+const lengths=[697, 750, 640, 689, 643, 702, 606, 650]
+const bookTime=i=>Math.floor(lengths[i]/60)+':'+String(lengths[i]%60).padStart(2,'0')
 function cards(mode='read'){
  return `<div class="grid">${stories.map(s=>{
  let i=s.i,tag=mode=='read'?'a':'button',attr=mode=='read'?'href="#read/'+i+'"':`onclick="play(${i},'${mode}')"`
- return `<section class="card"><${tag} ${attr}>${illustration(s)}<div class="inside"><small>${s.topic}　/　${s.who}</small><h3>${s.title}</h3></div></${tag}><div class="actions"><a href="#read/${i}">${progress(s)?'已读 '+progress(s)+'%':'阅读'}</a><button onclick="play(${i},'video')">▷ 02:30</button><button onclick="play(${i},'audio')">♫ 旁白</button>${i<2?`<button onclick="play(${i},'book')">听全文</button>`:''}</div></section>`
+ return `<section class="card"><${tag} ${attr}>${illustration(s)}<div class="inside"><small>${s.topic}　/　${s.who}</small><h3>${s.title}</h3>${mode=='book'?'<small>▶　全文 '+bookTime(i)+'</small>':''}</div></${tag}><div class="actions"><a href="#read/${i}">${progress(s)?'已读 '+progress(s)+'%':'阅读'}</a><button onclick="play(${i},'video')">▷ 02:30</button><button onclick="play(${i},'audio')">♫ 旁白</button><button onclick="play(${i},'book')">听全文</button></div></section>`
  }).join('')}</div>`
 }
 function heading(s,en,desc=''){return `<div class="heading"><small>${en}</small><h1>${s}</h1>${desc?'<p>'+desc+'</p>':''}</div>`}
@@ -64,7 +66,7 @@ function read(i){
  const s=stories[i],links=stories.map(x=>`<a class="${i==x.i?'here':''}" href="#read/${x.i}">${x.k}　${x.topic}</a>`).join('')
  return `<div id="meter"></div><div class="wrap reader"><aside><a href="#library">← 全部故事</a>${links}</aside><article>
  <small>第 ${s.k} 集　 /　 ${s.year}　·　约 ${s.minutes} 分钟</small><h1>${s.title}</h1>
- <div class="tools"><button onclick="play(${i},'video')">▷ 视频</button><button onclick="play(${i},'audio')">♫ 旁白</button>${i<2?`<button onclick="play(${i},'book')">听全文</button>`:''}<button onclick="font(-1)">A−</button><button onclick="font(1)">A＋</button></div>
+ <div class="tools"><button onclick="play(${i},'video')">▷ 视频</button><button onclick="play(${i},'audio')">♫ 旁白</button><button onclick="play(${i},'book')">听全文</button><button onclick="font(-1)">A−</button><button onclick="font(1)">A＋</button></div>
  <details><summary>本章目录</summary>${s.blocks.map(([k,h],j)=>k=='h'?`<button onclick="document.querySelector('details').open=false;$('#sec${j}').scrollIntoView()">${h}</button>`:'').join('')}<a href="#library">全部章节 →</a></details>
  ${i<2?`<a class="jump" href="#lab/${i}">互动实验　/　${labs[i]} ↗</a>`:''}
  <div id="bodyText">${content(s)}</div>
@@ -132,6 +134,6 @@ function route(){
  active=s;ready=true;track()})
  }else if(p=='time')root.innerHTML=timeline()
  else if(p=='lab'){if(n==null)root.innerHTML='<div class="wrap block">'+heading('互动实验室','动手探索','先做个猜测，再改变条件，看看结果。')+labLinks()+'</div>';else{root.innerHTML=lab(i%2);setupLab(i%2)}}
- else root.innerHTML='<div class="wrap block">'+heading(nav.find(x=>x[0]==p)[1],'第一篇　 /　 神秘的石头',p=='video'?'8 集竖屏动画，每集 2 分 30 秒。点击封面播放。':p=='audio'?'点击封面收听云希版视频旁白。第 1、2 集另有全文朗读。':'八篇完整故事，配有历史图像、原理图与参考资料。')+cards(p=='library'?'read':p)+'</div>'
+ else root.innerHTML='<div class="wrap block">'+heading(nav.find(x=>x[0]==p)[1],'第一篇　 /　 神秘的石头',p=='video'?'8 集竖屏动画，每集 2 分 30 秒。点击封面播放。':p=='audio'?'点击封面收听全文。八集均由云希以 1.2 倍语速朗读，也可选择 2 分 30 秒的短旁白。':'八篇完整故事，配有历史图像、原理图与参考资料。')+cards(p=='library'?'read':p=='audio'?'book':p)+'</div>'
 }
 addEventListener('hashchange',route);route()
