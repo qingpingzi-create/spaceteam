@@ -28,16 +28,16 @@ function close(){all('dialog video,dialog audio').forEach(m=>m.pause());dialog.c
 $('#close').onclick=close;dialog.oncancel=close;dialog.onclick=e=>{if(e.target===dialog)close()}
 function popup(html){all('dialog video,dialog audio').forEach(m=>{remember(m);m.pause()});modal.innerHTML=html;if(!dialog.open)dialog.showModal()}
 function player(s,mode,auto=false){
- const video=mode=='video',book=mode=='book',tag=video?'video':'audio',src=s.k+'/'+(video?'film.mp4':book?'book.mp3?v=yunxi12b':'voice.mp3')
- return `<${tag} data-key="${s.k+mode+(book?'b':'')}" controls playsinline ${auto?'autoplay':''} preload="${auto?'metadata':'none'}" ${video?'poster="'+s.k+'/cover.jpg"':''} src="${src}"></${tag}>`
+ const video=mode=='video',book=mode=='book',tag=video?'video':'audio',src=s.k+'/'+(video?'film.mp4':book?'book.mp3?v=s2r109a':'voice.mp3')
+ return `<${tag} data-key="${s.k+mode+(book?'s2r109a':'')}" controls playsinline ${auto?'autoplay':''} preload="${auto?'metadata':'none'}" ${video?'poster="'+s.k+'/cover.jpg"':''} src="${src}"></${tag}>`
 }
 function play(i,mode){
  const s=stories[i]
- popup(`<div class="popup ${mode}"><small>第 ${s.k} 集　·　${mode=='video'?'动画视频':mode=='book'?'全文朗读 · '+bookTime(i):'视频旁白'}</small><h3>${s.title}</h3>${mode=='video'?'':illustration(s)}${player(s,mode,true)}<div class="actions"><a href="#read/${i}" onclick="close()">阅读原文</a>${mode!='video'?`<button onclick="play(${i},'${mode=='book'?'audio':'book'}')">${mode=='book'?'听短版':'听全文'}</button>`:''}${i<7?`<button onclick="play(${i+1},'${mode}')">下一集 →</button>`:''}</div></div>`)
+ popup(`<div class="popup ${mode}"><small>第 ${s.k} 集　·　${mode=='video'?'动画视频':mode=='book'?'S2-R1 全文 · '+bookTime(i):'视频旁白'}</small><h3>${s.title}</h3>${mode=='video'?'':illustration(s)}${player(s,mode,true)}<div class="actions"><a href="#read/${i}" onclick="close()">阅读原文</a>${mode!='video'?`<button onclick="play(${i},'${mode=='book'?'audio':'book'}')">${mode=='book'?'听短版':'听全文'}</button>`:''}${i<7?`<button onclick="play(${i+1},'${mode}')">下一集 →</button>`:''}</div></div>`)
 }
 function illustration(s){return `<div class="plate p${s.i}"><b>${s.k}</b>${art(s.i)}<span>${s.year}</span></div>`}
 const progress=s=>Math.round(100*(get('read'+s.k)||0))
-const lengths=[697, 750, 640, 689, 643, 702, 606, 650]
+const lengths=[992, 1073, 919, 982, 919, 997, 873, 917]
 const bookTime=i=>Math.floor(lengths[i]/60)+':'+String(lengths[i]%60).padStart(2,'0')
 function cards(mode='read'){
  return `<div class="grid">${stories.map(s=>{
@@ -134,6 +134,6 @@ function route(){
  active=s;ready=true;track()})
  }else if(p=='time')root.innerHTML=timeline()
  else if(p=='lab'){if(n==null)root.innerHTML='<div class="wrap block">'+heading('互动实验室','动手探索','先做个猜测，再改变条件，看看结果。')+labLinks()+'</div>';else{root.innerHTML=lab(i%2);setupLab(i%2)}}
- else root.innerHTML='<div class="wrap block">'+heading(nav.find(x=>x[0]==p)[1],'第一篇　 /　 神秘的石头',p=='video'?'8 集竖屏动画，每集 2 分 30 秒。点击封面播放。':p=='audio'?'点击封面收听全文。八集均由云希以 1.2 倍语速朗读，也可选择 2 分 30 秒的短旁白。':'八篇完整故事，配有历史图像、原理图与参考资料。')+cards(p=='library'?'read':p=='audio'?'book':p)+'</div>'
+ else root.innerHTML='<div class="wrap block">'+heading(nav.find(x=>x[0]==p)[1],'第一篇　 /　 神秘的石头',p=='video'?'8 集竖屏动画，每集 2 分 30 秒。点击封面播放。':p=='audio'?'点击封面收听全文。八集均由中文 S2-R1 以 0.9 倍语速朗读，也可选择 2 分 30 秒的短旁白。':'八篇完整故事，配有历史图像、原理图与参考资料。')+cards(p=='library'?'read':p=='audio'?'book':p)+'</div>'
 }
 addEventListener('hashchange',route);route()
