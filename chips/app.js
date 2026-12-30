@@ -14,7 +14,53 @@ const meta=[
  [1940,'奥尔','光伏效应','手电筒照向一根硅棒。没有外接电池，电压表却指向了半伏。']]
 stories.forEach((s,i)=>{[s.year,s.who,s.topic,s.blurb]=meta[i];s.i=i;s.minutes=Math.ceil(s.blocks.filter(b=>b[0]=='p').map(b=>b[1]).join('').length/400)})
 Object.assign(intro,{i:8,minutes:Math.ceil(intro.blocks.filter(b=>b[0]=='p').map(b=>b[1]).join('').length/400)})
-const chapter=i=>i===8?intro:stories[i]
+const titles=['','神秘的石头','晶体管的诞生','集成电路的诞生']
+const volume=v=>'第'+' 一二三'[v]+'篇'
+parts.forEach(s=>{
+ s.i=Number(s.k)
+ s.v=Number(s.k[0])
+ s.label=s.k.endsWith('00')?'引子':s.i===309?'附录':s.k.slice(1)
+ s.minutes=Math.max(1,Math.ceil(s.blocks.filter(b=>b[0]=='p'||b[0]=='event').map(b=>b.slice(1).join('')).join('').length/400))
+})
+const chapter=i=>i===8?intro:i<8?stories[i]:parts.find(s=>s.i===i)
+const order=[intro,...stories,...parts]
+const path=s=>s===intro?'#prologue':'#read/'+s.i
+const listLink=s=>'#library/'+(s.v||1)
+function shelves(v=0){
+ return '<div class="shelves">'+[1,2,3].map(j=>`<a class="${j===v?'chosen':''}" href="#library/${j}"><small>${volume(j)}　/　${['','序章','引子','引子'][j]} + 8 章${j===3?' + 附录':''}</small><strong>${titles[j]} ↗</strong></a>`).join('')+'</div>'
+}
+function library(v){
+ const body=v===1?opening()+cards():parts.filter(s=>s.v===v).map(s=>`<a class="opening entry" href="${path(s)}"><small>${s.label}</small><strong>${s.title}</strong><span>${progress(s)?'已读 '+progress(s)+'%':'约 '+s.minutes+' 分钟'} →</span></a>`).join('')
+ return `<div class="wrap block">${heading('科学故事','芯片的故事')}${shelves(v)}<h2>${volume(v)} · ${titles[v]}</h2>${body}</div>`
+}
+function imagePath(s,f){return s.v?plates[s.k]?.[f]:s.k+'/'+f+'?preface1'}
+function loadImages(s,el){
+ if(!s.v)return Promise.resolve()
+ return new Promise(resolve=>{
+  function fill(){
+   if(el.isConnected)el.querySelectorAll('[data-plate]').forEach(img=>img.src=imagePath(s,+img.dataset.plate))
+   resolve()
+  }
+  if(plates[s.k])return fill()
+  const script=document.createElement('script')
+  script.src=s.k+'.js?v=vol1'
+  script.onload=fill
+  script.onerror=()=>{
+   if(el.isConnected)el.querySelector('.tools').insertAdjacentHTML('afterend','<button class="jump" onclick="route()">插图加载失败，点击重试</button>')
+   resolve()
+  }
+  document.head.append(script)
+ })
+}
+function pageTurn(s){
+ const j=order.indexOf(s),prev=order[j-1],next=order[j+1]
+ return `<div class="between turn"><a href="${prev?path(prev):'#library'}">← ${prev?(s.i===0?'序章':s.label==='引子'?'上一篇末章':'上一章'):'书架'}</a><button onclick="scrollTo(0,0)">回到顶部</button><a href="${next?path(next):'#library/3'}">${next?(next.label==='引子'?volume(next.v):next.label==='附录'?'附录':'下一章'):'目录'} →</a></div>`
+}
+function sideLinks(s){
+ const next=order[order.indexOf(s)+1]
+ return `<a class="jump" href="${next?path(next):'#library/3'}">${next?'接着读 · '+next.title:'返回第三篇目录'} →</a>`
+}
+
 const opening=()=>`<a class="opening" href="#prologue"><small>序章</small><strong>在芯片出现以前</strong><span>开始阅读 →</span></a>`
 const labs=['温度怎样影响导电？','换个方向，电流会怎样？']
 const nav=[['home','首页'],['library','科学故事'],['video','视频剧场'],['time','历史时间轴'],['lab','互动实验室']]
@@ -51,8 +97,8 @@ function cards(mode='read'){
 function heading(s,en,desc=''){return `<div class="heading"><small>${en}</small><h1>${s}</h1>${desc?'<p>'+desc+'</p>':''}</div>`}
 function home(){
  let i=get('last')??8,s=chapter(i),p=progress(s)
- return `<div class="hero"><div class="wrap heroIn"><div class="intro"><small>第一篇　 /　 神秘的石头</small><h1>从一块神秘的石头，<br>到改变世界的<span>芯片。</span></h1><p>跟着科学家走进实验室，从法拉第的一盏灯火出发，<br class="wide">看一块晶体怎样导电、发光，甚至接收远方的声音。</p><div class="buttons"><a class="cta" href="${p&&i<8?'#read/'+i:'#prologue'}">${p?'继续阅读 · '+(i===8?'序章':s.k):'从序章读起'}　→</a><button class="outline" onclick="play(${p&&i<8?i:0},'video')">▷　观看${p&&i<8?'本':'首'}集</button></div></div><div class="die">${chip()}</div></div></div>
- <div class="wrap block"><div class="between"><div><small>01 — 08　 /　 第一篇</small><h2>科学故事</h2></div><a href="#time">按历史年份探索 ↗</a></div>${opening()}${cards()}<div class="between"><h2>互动实验室</h2><a href="#lab">进入实验室 ↗</a></div>${labLinks()}</div>`
+ return `<div class="hero"><div class="wrap heroIn"><div class="intro"><small>三篇　 /　 二十四章</small><h1>从一块神秘的石头，<br>到改变世界的<span>芯片。</span></h1><p>跟着科学家走进实验室，从法拉第的一盏灯火出发，<br class="wide">看晶体管怎样诞生，成千上万条线路怎样走进硅片。</p><div class="buttons"><a class="cta" href="${p?path(s):'#prologue'}">${p?'继续阅读 · '+(s.v?volume(s.v)+' '+s.label:i===8?'序章':s.k):'从序章读起'}　→</a><button class="outline" onclick="play(${p&&i<8?i:0},'video')">▷　观看${p&&i<8?'本':'首'}集</button></div></div><div class="die">${chip()}</div></div></div>
+ <div class="wrap block">${shelves()}<div class="between"><div><small>01 — 08　 /　 第一篇</small><h2>神秘的石头</h2></div><a href="#time">按历史年份探索 ↗</a></div>${opening()}${cards()}<div class="between"><h2>互动实验室</h2><a href="#lab">进入实验室 ↗</a></div>${labLinks()}</div>`
 }
 function timeline(){return `<div class="wrap block">${heading('历史时间轴','1833 — 1943','按每篇选取的历史事件排序，点击节点进入相关故事。')}<div class="timeline">${[...stories].sort((a,b)=>a.year-b.year).map(s=>`<a href="#read/${s.i}"><b>${s.year}</b><div><small>第 ${s.k} 集　 /　 ${s.who}</small><h3>${s.title}</h3><p>${s.blurb}</p></div>${illustration(s)}</a>`).join('')}</div></div>`}
 function content(s){
@@ -60,23 +106,24 @@ function content(s){
  return s.blocks.map(([type,x,f],n)=>{
  if(type=="note")return `<p class="note"><strong>${esc(x)}</strong><br>${esc(f)}</p>`
  if(Array.isArray(f))return `<figure><div class="triptych">${f.map((file,j)=>`<button onclick="zoom(8,${n},${j})"><img src="00/${file}" alt="${['天然石英','硅晶圆','芯片显微照片'][j]}"></button>`).join('')}</div><figcaption>${esc(x)}</figcaption></figure>`
- if(type=='img')return `<figure><button aria-label="放大图片" onclick="zoom(${s.i},${n})"><img src="${s.k}/${f}?preface1" alt="${esc(x)}"></button><figcaption>${esc(x)}</figcaption></figure>`
+ if(type=='event')return `<div class="event"><strong>${esc(x)}</strong><div>${esc(f)}<br><small>第三篇 · ${esc(s.blocks[n][3])}</small></div></div>`
+ if(type=='img')return `<figure><button aria-label="放大图片" onclick="zoom(${s.i},${n})"><img ${s.v?'data-plate="'+f+'"':'src="'+imagePath(s,f)+'"'} alt="${esc(x)}"></button><figcaption>${esc(x)}</figcaption></figure>`
  if(type=='table')return '<table><caption>检流计偏转读数</caption><tr><th>组别</th><th>方向</th><th>初摆</th><th>随后偏转</th></tr>'+[['一','甲',61,'45 → 39'],['一','乙',63,'45 → 49'],['二','甲',89,59],['二','乙',105,85]].map(a=>'<tr><td>'+a.join('</td><td>')+'</td></tr>').join('')+'</table>'
  if(type=='h'){refs=x.includes('出处');return `<h2 id="sec${n}">${esc(x)}</h2>`}
  return '<p class="'+(refs?'refs':'')+'">'+esc(x).replace(/https?:[^\s，。；）]+/g,url=>'<a target="_blank" rel="noopener" href="'+url+'">查看来源 ↗</a>')+'</p>'
  }).join('')
 }
-function zoom(i,n,j){let [,alt,f]=chapter(i).blocks[n];if(Array.isArray(f))f=f[j];popup(`<div class="zoom"><img src="${chapter(i).k}/${f}?preface1" alt="${esc(alt)}"><p>${esc(alt)}</p></div>`)}
+function zoom(i,n,j){let [,alt,f]=chapter(i).blocks[n];if(Array.isArray(f))f=f[j];if(!imagePath(chapter(i),f))return;popup(`<div class="zoom"><img src="${imagePath(chapter(i),f)}" alt="${esc(alt)}"><p>${esc(alt)}</p></div>`)}
 function read(i){
- const s=chapter(i),links=`<a href="#prologue" class="${i==8?'here':''}">序章　开篇</a>`+stories.map(x=>`<a class="${i==x.i?'here':''}" href="#read/${x.i}">${x.k}　${x.topic}</a>`).join('')
- return `<div id="meter"></div><div class="wrap reader"><aside><a href="#library">← 全部故事</a>${links}</aside><article>
- <small>${i===8?'序章':'第 '+s.k+' 集　 /　 '+s.year}　·　约 ${s.minutes} 分钟</small><h1>${s.title}</h1>
- <div class="tools">${i===8?'':`<button onclick="play(${i},'video')">▷ 视频</button>`}<button onclick="font(-1)">A−</button><button onclick="font(1)">A＋</button></div>
- <details><summary>本章目录</summary>${s.blocks.map(([k,h],j)=>k=='h'?`<button onclick="document.querySelector('details').open=false;$('#sec${j}').scrollIntoView()">${h}</button>`:'').join('')}<a href="#library">全部章节 →</a></details>
+ const s=chapter(i),links=s.v?parts.filter(x=>x.v===s.v).map(x=>`<a class="${s===x?'here':''}" href="${path(x)}">${x.label}　${x.title}</a>`).join(''):`<a href="#prologue" class="${i==8?'here':''}">序章　开篇</a>`+stories.map(x=>`<a class="${i==x.i?'here':''}" href="#read/${x.i}">${x.k}　${x.topic}</a>`).join('')
+ return `<div id="meter"></div><div class="wrap reader"><aside><a href="${listLink(s)}">← 本篇目录</a>${links}</aside><article>
+ <small>${s.v?volume(s.v)+' · '+titles[s.v]+'　 /　 '+s.label:i===8?'序章':'第 '+s.k+' 集　 /　 '+s.year}　·　约 ${s.minutes} 分钟</small><h1>${s.title}</h1>
+ <div class="tools">${i>=8?'':`<button onclick="play(${i},'video')">▷ 视频</button>`}<button onclick="font(-1)">A−</button><button onclick="font(1)">A＋</button></div>
+ <details><summary>本章目录</summary>${s.blocks.map(([k,h],j)=>k=='h'?`<button onclick="document.querySelector('details').open=false;$('#sec${j}').scrollIntoView()">${h}</button>`:'').join('')}<a href="${listLink(s)}">全部章节 →</a></details>
  ${i<2?`<a class="jump" href="#lab/${i}">互动实验　/　${labs[i]} ↗</a>`:''}
  <div id="bodyText">${content(s)}</div>
- <div class="between"><a href="${i===8?'#library':i?'#read/'+(i-1):'#prologue'}">← ${i===8?'书架':i?'上一篇':'序章'}</a><button onclick="scrollTo(0,0)">回到顶部</button><a href="${i===8?'#read/0':i==7?'#time':'#read/'+(i+1)}">${i===8?'第 01 集':i==7?'时间轴':'下一篇'} →</a></div></article>
- <aside class="side">${i===8?'<a class="jump" href="#read/0">下一篇 · 越热越导电的怪东西 →</a>':`<small>本集动画　 /　 02:30</small>${player(s,'video')}<p>${s.blurb}</p>`}</aside></div>`
+ ${pageTurn(s)}</article>
+ <aside class="side">${i>=8?sideLinks(s):`<small>本集动画　 /　 02:30</small>${player(s,'video')}<p>${s.blurb}</p>`}</aside></div>`
 }
 function font(d){let v=Math.max(16,Math.min(25,(get('font')||19)+d));put('font',v);document.documentElement.style.setProperty('--size',v+'px')}
 function labLinks(){return '<div class="labs">'+labs.map((l,i)=>`<a href="#lab/${i}">${art(i)}<div><small>实验 0${i+1}</small><h3>${l}</h3>动手试试 →</div></a>`).join('')+'</div>'}
@@ -124,22 +171,23 @@ addEventListener('pagehide',()=>{track();all('video').forEach(remember)})
 function route(){
  ready=false;active=null;close();all('video').forEach(m=>m.pause())
  let [p,n]=location.hash.slice(1).split('/'),i=Number(n)||0
- if(!stories[i])i=0
+ if(!chapter(i))i=0
  if(p=='prologue'){p='read';i=8}
  if(!['read',...nav.map(x=>x[0])].includes(p))p='home'
  document.title=(p=='read'?chapter(i).title:nav.find(x=>x[0]==p)[1])+' · 芯片的故事'
  $('nav').classList.remove('open');$('nav').innerHTML=nav.map(([id,s])=>`<a href="#${id}" class="${id==(p=='read'?'library':p)?'here':''}">${s}</a>`).join('')
  scrollTo(0,0)
  if(p=='home')root.innerHTML=home()
+ else if(p=='library')root.innerHTML=library([1,2,3].includes(i)?i:1)
  else if(p=='read'){
  let s=chapter(i);put('last',i);font(0);root.innerHTML=read(i)
  const pos=get('read'+s.k)||0,el=$('article')
- Promise.all([...el.querySelectorAll('img')].map(img=>img.decode().catch(()=>{}))).then(()=>{
+ loadImages(s,el).then(()=>Promise.all([...el.querySelectorAll('img')].map(img=>img.decode().catch(()=>{})))).then(()=>{
  if(!el.isConnected)return
  if(scrollY<2&&pos>0)scrollTo(0,pos*(document.documentElement.scrollHeight-innerHeight))
  active=s;ready=true;track()})
  }else if(p=='time')root.innerHTML=timeline()
  else if(p=='lab'){if(n==null)root.innerHTML='<div class="wrap block">'+heading('互动实验室','动手探索','先做个猜测，再改变条件，看看结果。')+labLinks()+'</div>';else{root.innerHTML=lab(i%2);setupLab(i%2)}}
- else root.innerHTML='<div class="wrap block">'+heading(nav.find(x=>x[0]==p)[1],'第一篇　 /　 神秘的石头',p=='video'?'8 集竖屏动画，每集 2 分 30 秒。点击封面播放。':'序章与八篇完整故事，配有历史图像、原理图与参考资料。')+(p=='library'?opening():'')+cards(p=='library'?'read':p)+'</div>'
+ else root.innerHTML='<div class="wrap block">'+heading('视频剧场','第一篇 · 神秘的石头','8 集竖屏动画，每集 2 分 30 秒。点击封面播放。')+cards('video')+'</div>'
 }
 addEventListener('hashchange',route);route()
